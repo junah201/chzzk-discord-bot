@@ -56,6 +56,20 @@ def test_tampered_request_is_401(tamper):
     assert res["statusCode"] == 401
 
 
+@pytest.mark.parametrize(
+    "headers",
+    [{}, {"x-signature-ed25519": "zz", "x-signature-timestamp": "1700000000"}],
+    ids=["missing", "non_hex"],
+)
+def test_malformed_signature_is_401(headers):
+    event = signed_event({"type": TYPE.PING})
+    event["headers"] = headers
+
+    res = discord_interactions.handler(event, None)
+
+    assert res["statusCode"] == 401
+
+
 def test_signed_with_other_key_is_401():
     event = signed_event({"type": TYPE.PING}, key=SigningKey.generate())
 

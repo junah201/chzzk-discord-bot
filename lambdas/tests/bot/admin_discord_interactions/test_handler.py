@@ -164,6 +164,19 @@ class TestSignature:
 
         assert res["statusCode"] == 401
 
+    @pytest.mark.parametrize(
+        "headers",
+        [{}, {"x-signature-ed25519": "zz", "x-signature-timestamp": "1700000000"}],
+        ids=["missing", "non_hex"],
+    )
+    def test_malformed_signature_is_401(self, headers):
+        event = signed_event({"type": TYPE.PING})
+        event["headers"] = headers
+
+        res = admin.handler(event, None)
+
+        assert res["statusCode"] == 401
+
     def test_ping(self):
         res, body = call({"type": TYPE.PING})
 
