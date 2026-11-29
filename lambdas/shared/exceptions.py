@@ -175,6 +175,13 @@ class RateLimitError(BaseException):
         }
 
 
+class InternalServerError(BaseException):
+    """처리하지 못한 예외를 응답할 때 사용합니다. 예외 내용은 로그에만 남깁니다."""
+
+    def __init__(self, message="서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요."):
+        super().__init__(500, "INTERNAL_SERVER_ERROR", message)
+
+
 class DiscordApiUnavailableError(BaseException):
     """응답 객체 없이 디스코드 API 호출이 실패했을 때(Timeout, 연결 실패, 5xx 등) 사용합니다."""
 

@@ -8,6 +8,7 @@ from shared.exceptions import (
     BotNotJoinedError,
     DiscordApiError,
     DiscordApiUnavailableError,
+    InternalServerError,
     RateLimitError,
     ServerNotFoundError,
     UnauthorizedError,
@@ -44,6 +45,12 @@ from shared.exceptions import (
             429,
             "RATE_LIMITED",
             "디스코드에 요청이 몰려 일시적으로 제한되었습니다. 잠시 뒤 다시 시도해 주세요.",
+        ),
+        (
+            InternalServerError(),
+            500,
+            "INTERNAL_SERVER_ERROR",
+            "서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
         ),
         (
             DiscordApiUnavailableError(),
