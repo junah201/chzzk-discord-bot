@@ -127,16 +127,20 @@ class TestExceptionHandling:
 
     def test_unexpected_exception_becomes_500(self, mocker, logger, handler):
         error = mocker.patch.object(logger, "error")
-        handler.side_effect = ValueError("터짐")
+        handler.side_effect = ValueError("internal-detail")
 
         res = middleware()(handler)({}, None)
 
         assert res["statusCode"] == 500
-        assert json.loads(res["body"]) == "터짐"
+        assert json.loads(res["body"]) == {
+            "code": "INTERNAL_SERVER_ERROR",
+            "message": "서버 오류가 발생했습니다. 잠시 후 다시 시도해 주세요.",
+        }
+        assert "internal-detail" not in res["body"]
         assert res["headers"] == CORS_HEADERS
         error.assert_called_once()
         logged = json.loads(error.call_args.args[0])
-        assert logged["error"] == "터짐"
+        assert logged["error"] == "internal-detail"
         assert "ValueError" in logged["traceback"]
 
 

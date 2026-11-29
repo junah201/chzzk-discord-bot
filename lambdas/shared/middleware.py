@@ -7,6 +7,7 @@ from shared.event import get_guild_id, get_token
 from shared.exceptions import (
     BadRequestError,
     BaseException,
+    InternalServerError,
     UnauthorizedError,
     UserNotAdminError,
 )
@@ -76,10 +77,7 @@ def middleware(require_guild_admin: bool = False):
                         ensure_ascii=False,
                     )
                 )
-                res = {
-                    "statusCode": 500,
-                    "body": json.dumps(str(e), ensure_ascii=False),
-                }
+                res = InternalServerError().to_dict()
 
             return with_json_headers(res)
 
