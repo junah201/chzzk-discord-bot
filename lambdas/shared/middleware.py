@@ -77,8 +77,6 @@ def middleware(require_guild_admin: bool = False):
                         ensure_ascii=False,
                     )
                 )
-                # 예외 메시지에는 내부 정보(AWS 리소스 이름, 코드 경로 등)가 들어갈 수 있어
-                # 응답에는 고정 메시지만 보내고 내용은 위 로그로 확인한다.
                 res = InternalServerError().to_dict()
 
             return with_json_headers(res)
