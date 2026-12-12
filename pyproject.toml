@@ -1,6 +1,6 @@
 [project]
 name = "chzzk-discord-bot"
-version = "2.0.0"
+version = "2.1.0"
 description = "Discord notification bot for Chzzk live streams"
 authors = [
     { name = "junah201", email = "junah.dev@gmail.com" }
