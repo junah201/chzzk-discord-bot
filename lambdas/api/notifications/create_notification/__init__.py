@@ -8,6 +8,7 @@ from api.notifications.create_notification.service import (
     save_notification_and_increment_counter,
 )
 from shared import CHANNEL_TYPE, build_response, get_channel, get_chzzk, middleware
+from shared.discord.utils import ensure_channel_id
 from shared.event import get_json_body
 from shared.exceptions import (
     BadRequestError,
@@ -38,6 +39,7 @@ def handler(event, _context):
 
     if not all([chzzk_id, channel_id, guild_id]):
         raise BadRequestError()
+    ensure_channel_id(channel_id)
     ensure_message_not_empty(body)
     is_subscription_active = is_guild_subscription_active(guild_id)
     if webhook_url and not is_valid_webhook_url(webhook_url):

@@ -11,7 +11,7 @@ update_notification = importlib.import_module("api.notifications.update_notifica
 pytestmark = pytest.mark.usefixtures("as_admin")
 
 GUILD_ID = "1"
-CHANNEL_ID = "10"
+CHANNEL_ID = "100000000000000010"
 CHZZK_ID = "abc"
 WEBHOOK_URL = "https://discord.com/api/webhooks/1/token"
 
@@ -226,6 +226,23 @@ class TestValidation:
 
         assert res["statusCode"] == 400
         assert body["code"] == "INVALID_REQUEST"
+        assert get_noti(setup.table)["custom_message"] == "예전 메시지"
+
+    @pytest.mark.parametrize(
+        "channel_id",
+        [
+            "../guilds/999/members/555",
+            "../webhooks/7/token?",
+            "123",
+            100000000000000010,
+        ],
+        ids=["path-traversal", "webhook-path", "too-short", "not-string"],
+    )
+    def test_malformed_channel_id_is_400(self, setup, channel_id):
+        res, body = call(channel_id=channel_id)
+
+        assert res["statusCode"] == 400
+        assert body["code"] == "INVALID_CHANNEL_ID"
         assert get_noti(setup.table)["custom_message"] == "예전 메시지"
 
     @pytest.mark.parametrize(

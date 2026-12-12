@@ -4,6 +4,7 @@ from datetime import UTC, datetime
 
 import boto3
 from shared import get_chzzk, middleware
+from shared.discord.utils import ensure_channel_id
 from shared.event import get_json_body
 from shared.exceptions import (
     BadRequestError,
@@ -32,6 +33,7 @@ def handler(event, _context):
 
     if not all([chzzk_id, guild_id, discord_channel_id]):
         raise BadRequestError()
+    ensure_channel_id(discord_channel_id)
 
     chzzk = get_chzzk(chzzk_id)
     if not chzzk:

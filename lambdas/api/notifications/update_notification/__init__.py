@@ -4,6 +4,7 @@ import logging
 import boto3
 from botocore.exceptions import ClientError
 from shared import CHANNEL_TYPE, get_channel, middleware
+from shared.discord.utils import ensure_channel_id
 from shared.event import get_json_body
 from shared.exceptions import BadRequestError, NotificationNotFoundError
 from shared.live_message import ensure_message_not_empty
@@ -44,6 +45,7 @@ def handler(event, _context):
 
     if not all([chzzk_id, guild_id, channel_id]):
         raise BadRequestError()
+    ensure_channel_id(channel_id)
     ensure_message_not_empty(body)
     if webhook_url and not is_valid_webhook_url(webhook_url):
         raise BadRequestError(

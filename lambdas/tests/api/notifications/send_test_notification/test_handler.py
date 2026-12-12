@@ -12,7 +12,7 @@ send_test_notification = importlib.import_module(
 pytestmark = pytest.mark.usefixtures("as_admin")
 
 GUILD_ID = "1"
-CHANNEL_ID = "10"
+CHANNEL_ID = "100000000000000010"
 CHZZK_ID = "abcdef0123456789abcdef0123456789"
 MESSAGE_URL = f"{DISCORD_API_BASE_URL}/channels/{CHANNEL_ID}/messages"
 WEBHOOK_URL = "https://discord.com/api/webhooks/123/token"
@@ -84,6 +84,19 @@ def test_missing_field_is_400(missing):
 
     assert res["statusCode"] == 400
     assert body["code"] == "INVALID_REQUEST"
+
+
+@pytest.mark.parametrize(
+    "channel_id",
+    ["../guilds/999/members/555", "../webhooks/7/token?", "123", 100000000000000010],
+    ids=["path-traversal", "webhook-path", "too-short", "not-string"],
+)
+def test_malformed_channel_id_is_400(get_chzzk, channel_id):
+    res, body = call(channel_id=channel_id)
+
+    assert res["statusCode"] == 400
+    assert body["code"] == "INVALID_CHANNEL_ID"
+    get_chzzk.assert_not_called()
 
 
 @pytest.mark.usefixtures("mock_requests")
