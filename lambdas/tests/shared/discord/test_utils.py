@@ -15,12 +15,15 @@ from shared.discord.utils import (
     admin_guilds_error,
     crosspost_message,
     delete_message,
+    ensure_channel_id,
     get_admin_guilds,
     get_channel,
     is_guild_admin,
+    is_snowflake,
     send_message,
 )
 from shared.exceptions import (
+    BadRequestError,
     DiscordApiUnavailableError,
     RateLimitError,
     UnauthorizedError,
@@ -361,7 +364,7 @@ class TestIsGuildAdmin:
         assert is_guild_admin("456", TOKEN) is False
 
 
-CHANNEL_ID = "100"
+CHANNEL_ID = "100000000000000100"
 MESSAGES_URL = f"{DISCORD_API_BASE_URL}/channels/{CHANNEL_ID}/messages"
 
 
@@ -469,6 +472,35 @@ class TestSendMessage:
         assert "secret-bot-token" not in log_error.call_args.args[0]
 
 
+class TestIsSnowflake:
+    @pytest.mark.parametrize("value", ["41771983423143937", "18446744073709551615"])
+    def test_accepts_snowflake(self, value):
+        assert is_snowflake(value)
+
+    @pytest.mark.parametrize(
+        "value",
+        [
+            "../guilds/999/members/555",
+            "../webhooks/7/token?",
+            "123",
+            100000000000000010,
+            "",
+            "1" * 21,
+            "１２３４５６７８９０１２３４５６７８",
+            None,
+        ],
+    )
+    def test_rejects_other_values(self, value):
+        assert not is_snowflake(value)
+
+    def test_ensure_channel_id_raises_400(self):
+        with pytest.raises(BadRequestError) as exc_info:
+            ensure_channel_id("../guilds/1")
+
+        assert exc_info.value.status_code == 400
+        assert exc_info.value.code == "INVALID_CHANNEL_ID"
+
+
 class TestGetChannel:
     URL = f"{DISCORD_API_BASE_URL}/channels/{CHANNEL_ID}"
 
@@ -484,6 +516,25 @@ class TestGetChannel:
     @pytest.mark.parametrize("status", [403, 404, 500])
     def test_non_200_returns_none(self, mock_requests, status):
         mock_requests.add(responses.GET, self.URL, json={"message": "x"}, status=status)
+
+        assert get_channel(CHANNEL_ID) is None
+
+    @pytest.mark.parametrize(
+        "channel_id",
+        [
+            "../guilds/999/members/555",
+            "../webhooks/7/token?",
+            "123",
+            100000000000000010,
+        ],
+        ids=["path-traversal", "webhook-path", "too-short", "not-string"],
+    )
+    def test_malformed_id_returns_none_without_request(self, mock_requests, channel_id):
+        assert get_channel(channel_id) is None
+        assert len(mock_requests.calls) == 0
+
+    def test_non_object_response_returns_none(self, mock_requests):
+        mock_requests.add(responses.GET, self.URL, json=[{"user": {}}])
 
         assert get_channel(CHANNEL_ID) is None
 

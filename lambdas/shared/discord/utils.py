@@ -2,12 +2,14 @@ import http.cookiejar
 import json
 import logging
 import os
+import re
 import time
 from typing import NamedTuple
 
 import requests
 
 from shared.exceptions import (
+    BadRequestError,
     BaseException,
     DiscordApiUnavailableError,
     RateLimitError,
@@ -29,8 +31,21 @@ NETWORK_ERROR_STATUS_CODE = 599
 # Lambda 기본 timeout(10초) 안에서 끝나도록 rate limit 대기 시간을 제한한다.
 MAX_RATE_LIMIT_WAIT_SEC = 3
 ADMINISTRATOR_PERMISSION = 0x8
+# ID는 API 경로에 그대로 들어가므로 숫자 외의 문자('/', '?', '..')로 경로가 바뀌지 않게 한다.
+_SNOWFLAKE = re.compile(r"[0-9]{17,20}")
 
 logger = logging.getLogger()
+
+
+def is_snowflake(value) -> bool:
+    return isinstance(value, str) and _SNOWFLAKE.fullmatch(value) is not None
+
+
+def ensure_channel_id(channel_id) -> None:
+    if not is_snowflake(channel_id):
+        raise BadRequestError(
+            "디스코드 채널 ID 형식이 아닙니다.", code="INVALID_CHANNEL_ID"
+        )
 
 
 def _create_session() -> requests.Session:
@@ -134,6 +149,8 @@ def get_channel(channel_id, token=DISCORD_TOKEN) -> dict | None:
     """채널 정보를 가져옵니다. 채널이 없거나 접근할 수 없으면 None을 반환합니다.
     네트워크 오류가 나면 DiscordApiUnavailableError(502)를 던집니다.
     """
+    if not is_snowflake(channel_id):
+        return None
     try:
         res = session.get(
             f"{DISCORD_API_BASE_URL}/channels/{channel_id}",
@@ -157,7 +174,8 @@ def get_channel(channel_id, token=DISCORD_TOKEN) -> dict | None:
     if res.status_code != 200:
         return None
 
-    return res.json()
+    data = res.json()
+    return data if isinstance(data, dict) else None
 
 
 class AdminGuildsResult(NamedTuple):

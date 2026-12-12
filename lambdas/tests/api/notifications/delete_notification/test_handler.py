@@ -9,7 +9,7 @@ delete_notification = importlib.import_module("api.notifications.delete_notifica
 pytestmark = pytest.mark.usefixtures("as_admin")
 
 GUILD_ID = "1"
-CHANNEL_ID = "10"
+CHANNEL_ID = "100000000000000010"
 CHZZK_ID = "abc"
 
 
