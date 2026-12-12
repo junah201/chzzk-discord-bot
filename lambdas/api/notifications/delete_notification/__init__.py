@@ -14,7 +14,7 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
-@middleware(require_guild_admin=True)
+@middleware(require_guild_admin=True, verify_token_app=True)
 def handler(event, _context):
     body = get_json_body(event)
 

@@ -9,6 +9,7 @@ from shared.discord.utils import (
     DISCORD_API_BASE_URL,
     DISCORD_API_TIMEOUT_SEC,
     DISCORD_MESSAGE_TIMEOUT_SEC,
+    DISCORD_OAUTH2_ME_URL,
     DISCORD_TOKEN,
     DISCORD_USER_GUILDS_URL,
     AdminGuildsResult,
@@ -21,6 +22,7 @@ from shared.discord.utils import (
     is_guild_admin,
     is_snowflake,
     send_message,
+    verify_token_application,
 )
 from shared.exceptions import (
     BadRequestError,
@@ -653,3 +655,82 @@ class TestCrosspostMessage:
 
         assert res.status_code == 599
         assert res.text == "refused"
+
+
+class TestVerifyTokenApplication:
+    def add_me(self, rsps, status=200, **kwargs):
+        rsps.add(responses.GET, DISCORD_OAUTH2_ME_URL, status=status, **kwargs)
+
+    def test_own_app_token_passes(self, mocker, mock_requests):
+        self.add_me(
+            mock_requests, json={"application": {"id": "test-discord-client-id"}}
+        )
+        spy = mocker.spy(discord_utils.session, "get")
+
+        verify_token_application(TOKEN)
+
+        assert mock_requests.calls[0].request.headers["Authorization"] == TOKEN
+        assert spy.call_args.kwargs["timeout"] == DISCORD_API_TIMEOUT_SEC
+
+    @pytest.mark.parametrize(
+        "body",
+        [{"application": {"id": "other-app"}}, {"application": {}}, {}, []],
+        ids=["other-app", "no-id", "no-application", "not-object"],
+    )
+    def test_other_app_token_is_unauthorized(self, mock_requests, body):
+        self.add_me(mock_requests, json=body)
+
+        with pytest.raises(UnauthorizedError) as exc:
+            verify_token_application(TOKEN)
+
+        assert exc.value.message == UnauthorizedError().message
+
+    def test_unset_client_id_rejects_every_token(self, monkeypatch, mock_requests):
+        monkeypatch.setattr(discord_utils, "DISCORD_CLIENT_ID", None)
+        self.add_me(mock_requests, json={})
+
+        with pytest.raises(UnauthorizedError):
+            verify_token_application(TOKEN)
+
+    @pytest.mark.parametrize("status", [401, 403])
+    def test_expired_token_is_unauthorized(self, mock_requests, status):
+        self.add_me(mock_requests, status=status, json={"message": "401: Unauthorized"})
+
+        with pytest.raises(UnauthorizedError) as exc:
+            verify_token_application(TOKEN)
+
+        assert exc.value.message == (
+            "디스코드 로그인이 만료되었습니다. 다시 로그인해 주세요."
+        )
+
+    def test_rate_limited(self, mock_requests):
+        self.add_me(mock_requests, status=429, json={"retry_after": 1.5})
+
+        with pytest.raises(RateLimitError) as exc:
+            verify_token_application(TOKEN)
+
+        assert exc.value.retry_after == 1.5
+
+    def test_rate_limited_without_retry_after(self, mock_requests):
+        self.add_me(mock_requests, status=429, body="not-json")
+
+        with pytest.raises(RateLimitError) as exc:
+            verify_token_application(TOKEN)
+
+        assert exc.value.retry_after == 0
+
+    def test_server_error_is_unavailable(self, mock_requests, log_error):
+        self.add_me(mock_requests, status=500, body="oops")
+
+        with pytest.raises(DiscordApiUnavailableError):
+            verify_token_application(TOKEN)
+
+        assert logged(log_error)["type"] == "DISCORD_OAUTH2_ME_HTTP_ERROR"
+
+    def test_network_error_is_unavailable(self, mock_requests, log_error):
+        self.add_me(mock_requests, body=requests.ConnectionError("refused"))
+
+        with pytest.raises(DiscordApiUnavailableError):
+            verify_token_application(TOKEN)
+
+        assert logged(log_error)["type"] == "DISCORD_OAUTH2_ME_REQUEST_ERROR"

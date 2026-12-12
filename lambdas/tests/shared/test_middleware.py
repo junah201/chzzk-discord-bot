@@ -4,7 +4,7 @@ import json
 import pytest
 from shared import middleware
 from shared.discord.utils import AdminGuildsResult
-from shared.exceptions import BadRequestError, UserNotAdminError
+from shared.exceptions import BadRequestError, UnauthorizedError, UserNotAdminError
 from shared.middleware import with_json_headers
 
 # `shared/__init__.py`가 `middleware` 함수를 같은 이름으로 re-export 하므로
@@ -31,6 +31,11 @@ def handler(mocker):
 @pytest.fixture
 def is_guild_admin(mocker):
     return mocker.patch.object(middleware_module, "is_guild_admin", return_value=True)
+
+
+@pytest.fixture
+def verify_token_application(mocker):
+    return mocker.patch.object(middleware_module, "verify_token_application")
 
 
 @pytest.fixture
@@ -173,6 +178,14 @@ class TestAdminCheck:
         is_guild_admin.assert_not_called()
         handler.assert_not_called()
 
+    @pytest.mark.parametrize("value", ["token", "Bot token"], ids=["no-scheme", "bot"])
+    def test_non_bearer_token_is_401(self, handler, is_guild_admin, value):
+        res = self.wrap(handler)(admin_event(headers={"Authorization": value}), None)
+
+        assert res["statusCode"] == 401
+        is_guild_admin.assert_not_called()
+        handler.assert_not_called()
+
     @pytest.mark.parametrize(
         "event", [{}, {"headers": None}], ids=["no-headers", "null-headers"]
     )
@@ -305,3 +318,49 @@ class TestAdminCheck:
 
         assert res["statusCode"] == 200
         is_guild_admin.assert_not_called()
+
+    def test_skips_token_app_check_by_default(
+        self, handler, is_guild_admin, verify_token_application
+    ):
+        self.wrap(handler)(admin_event(), None)
+
+        verify_token_application.assert_not_called()
+
+
+class TestTokenAppCheck:
+    def wrap(self, handler):
+        return middleware(require_guild_admin=True, verify_token_app=True)(handler)
+
+    def test_own_app_token_calls_handler(
+        self, handler, is_guild_admin, verify_token_application
+    ):
+        res = self.wrap(handler)(admin_event(), None)
+
+        assert res["statusCode"] == 200
+        verify_token_application.assert_called_once_with("Bearer token")
+        is_guild_admin.assert_called_once_with("123", "Bearer token")
+
+    def test_other_app_token_is_401(
+        self, handler, is_guild_admin, verify_token_application
+    ):
+        verify_token_application.side_effect = UnauthorizedError()
+
+        res = self.wrap(handler)(admin_event(), None)
+
+        assert res["statusCode"] == 401
+        assert json.loads(res["body"])["code"] == "UNAUTHORIZED"
+        assert res["headers"] == CORS_HEADERS
+        is_guild_admin.assert_not_called()
+        handler.assert_not_called()
+
+    def test_missing_guild_id_is_400_before_token_app_check(
+        self, handler, verify_token_application
+    ):
+        res = self.wrap(handler)(admin_event(pathParameters=None), None)
+
+        assert res["statusCode"] == 400
+        verify_token_application.assert_not_called()
+
+    def test_requires_guild_admin_check(self):
+        with pytest.raises(ValueError):
+            middleware(verify_token_app=True)

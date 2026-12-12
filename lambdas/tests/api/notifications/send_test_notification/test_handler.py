@@ -253,3 +253,11 @@ def test_webhook_send_failure_points_to_webhook(ddb, mock_requests):
     assert body["message"] == (
         "커스텀 웹훅으로 테스트 알림을 보내지 못했습니다. 웹훅 URL을 확인해 주세요."
     )
+
+
+def test_token_from_other_app_is_401(foreign_app_token):
+    res, body = call()
+
+    assert res["statusCode"] == 401
+    assert body["code"] == "UNAUTHORIZED"
+    foreign_app_token.assert_called_once_with("Bearer user-token")

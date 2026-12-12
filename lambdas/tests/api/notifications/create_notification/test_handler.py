@@ -559,3 +559,11 @@ class TestAutoCrosspost:
         assert body["code"] == "CROSSPOST_REQUIRES_ANNOUNCEMENT_CHANNEL"
         follow.assert_not_called()
         assert get_noti(ddb.table) is None
+
+
+def test_token_from_other_app_is_401(foreign_app_token):
+    res, body = call()
+
+    assert res["statusCode"] == 401
+    assert body["code"] == "UNAUTHORIZED"
+    foreign_app_token.assert_called_once_with("Bearer user-token")

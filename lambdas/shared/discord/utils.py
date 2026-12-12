@@ -19,9 +19,11 @@ from shared.exceptions import (
 from .dataclass import PartialGuild
 
 DISCORD_TOKEN = os.environ.get("DISCORD_TOKEN")
+DISCORD_CLIENT_ID = os.environ.get("DISCORD_CLIENT_ID")
 # 디스코드 API는 v10으로 고정한다. 버전 없는 경로는 deprecated된 v6 형식으로 응답한다.
 DISCORD_API_BASE_URL = "https://discord.com/api/v10"
 DISCORD_USER_GUILDS_URL = f"{DISCORD_API_BASE_URL}/users/@me/guilds"
+DISCORD_OAUTH2_ME_URL = f"{DISCORD_API_BASE_URL}/oauth2/@me"
 # (connect, read). 콜드 스타트 직후 첫 요청은 응답이 3초를 넘기기도 한다.
 DISCORD_API_TIMEOUT_SEC = (3.05, 6)
 # 메시지 전송은 파일 첨부가 있을 수 있어 조금 더 기다린다.
@@ -317,3 +319,56 @@ def is_guild_admin(guild_id: str, token: str, retry: int = 3) -> bool:
         raise admin_guilds_error(result)
 
     return any(guild["id"] == guild_id for guild in result.guilds)
+
+
+def verify_token_application(token: str) -> None:
+    """유저 토큰이 치직 앱(DISCORD_CLIENT_ID)으로 발급됐는지 확인합니다.
+
+    다른 앱에서 발급된 토큰이거나 토큰이 만료됐으면 UnauthorizedError,
+    rate limit이면 RateLimitError, 디스코드 장애면 DiscordApiUnavailableError를 올립니다.
+    """
+    try:
+        res = session.get(
+            DISCORD_OAUTH2_ME_URL,
+            headers={"Authorization": token},
+            timeout=DISCORD_API_TIMEOUT_SEC,
+        )
+    except requests.RequestException as e:
+        logger.error(
+            json.dumps({"type": "DISCORD_OAUTH2_ME_REQUEST_ERROR", "error": str(e)})
+        )
+        raise DiscordApiUnavailableError() from e
+
+    if res.status_code == 429:
+        try:
+            retry_after = float(res.json()["retry_after"])
+        except Exception:
+            retry_after = 0
+        raise RateLimitError(retry_after=retry_after)
+    if res.status_code in (401, 403):
+        raise UnauthorizedError(
+            "디스코드 로그인이 만료되었습니다. 다시 로그인해 주세요."
+        )
+    if res.status_code != 200:
+        logger.error(
+            json.dumps(
+                {
+                    "type": "DISCORD_OAUTH2_ME_HTTP_ERROR",
+                    "status_code": res.status_code,
+                    "text": res.text[:1000],
+                }
+            )
+        )
+        raise DiscordApiUnavailableError()
+
+    try:
+        application_id = res.json()["application"]["id"]
+    except Exception:
+        application_id = None
+    if not DISCORD_CLIENT_ID or application_id != DISCORD_CLIENT_ID:
+        logger.warning(
+            json.dumps(
+                {"type": "FOREIGN_APP_TOKEN", "application_id": str(application_id)}
+            )
+        )
+        raise UnauthorizedError()

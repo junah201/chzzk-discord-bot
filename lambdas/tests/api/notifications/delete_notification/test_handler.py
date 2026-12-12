@@ -191,3 +191,11 @@ def test_transaction_canceled_without_condition_failure_is_500(mocker, ddb):
     res, _ = call()
 
     assert res["statusCode"] == 500
+
+
+def test_token_from_other_app_is_401(foreign_app_token):
+    res, body = call()
+
+    assert res["statusCode"] == 401
+    assert body["code"] == "UNAUTHORIZED"
+    foreign_app_token.assert_called_once_with("Bearer user-token")

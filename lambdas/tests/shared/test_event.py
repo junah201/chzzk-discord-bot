@@ -33,6 +33,18 @@ class TestGetToken:
     def test_reads_authorization_header(self, key):
         assert get_token({"headers": {key: "Bearer t"}}) == "Bearer t"
 
+    @pytest.mark.parametrize("value", ["bearer t", "BEARER t", "Bearer  t "])
+    def test_normalizes_bearer_scheme(self, value):
+        assert get_token({"headers": {"Authorization": value}}) == "Bearer t"
+
+    @pytest.mark.parametrize(
+        "value",
+        ["t", "Bot t", "Basic dXNlcjpwYXNz", "Bearer", "Bearer ", ""],
+        ids=["no-scheme", "bot", "basic", "scheme-only", "empty-token", "empty"],
+    )
+    def test_non_bearer_is_none(self, value):
+        assert get_token({"headers": {"Authorization": value}}) is None
+
     @pytest.mark.parametrize(
         "event",
         [{}, {"headers": None}, {"headers": {}}],

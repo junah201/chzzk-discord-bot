@@ -2,7 +2,7 @@ import json
 import logging
 import traceback
 
-from shared.discord.utils import is_guild_admin
+from shared.discord.utils import is_guild_admin, verify_token_application
 from shared.event import get_guild_id, get_token
 from shared.exceptions import (
     BadRequestError,
@@ -21,12 +21,15 @@ JSON_HEADERS = {
 }
 
 
-def check_guild_admin(event: dict) -> None:
+def require_token(event: dict) -> str:
     token = get_token(event)
     if token is None:
         logger.info(json.dumps({"type": "MISSING_TOKEN"}))
         raise UnauthorizedError()
+    return token
 
+
+def require_guild_id(event: dict) -> str:
     try:
         guild_id = get_guild_id(event)
     except BadRequestError:
@@ -35,7 +38,10 @@ def check_guild_admin(event: dict) -> None:
     if guild_id is None:
         logger.info(json.dumps({"type": "MISSING_GUILD_ID"}))
         raise BadRequestError()
+    return guild_id
 
+
+def check_guild_admin(guild_id: str, token: str) -> None:
     # 따로 rate limit을 두지 않은 이유: token은 요청한 유저의 OAuth 토큰이다.
     # 디스코드는 토큰별로 rate limit을 걸기 때문에 요청을 반복한 유저만
     # 429를 받고, 다른 유저는 영향을 받지 않는다.
@@ -59,14 +65,21 @@ def with_json_headers(res: dict | None) -> dict:
     return {**res, "headers": {**res.get("headers", {}), **JSON_HEADERS}}
 
 
-def middleware(require_guild_admin: bool = False):
+def middleware(require_guild_admin: bool = False, verify_token_app: bool = False):
+    if verify_token_app and not require_guild_admin:
+        raise ValueError("verify_token_app requires require_guild_admin=True")
+
     def outer(func):
         def inner(event, context):
             logger.info(json.dumps(event))
 
             try:
                 if require_guild_admin:
-                    check_guild_admin(event)
+                    token = require_token(event)
+                    guild_id = require_guild_id(event)
+                    if verify_token_app:
+                        verify_token_application(token)
+                    check_guild_admin(guild_id, token)
                 res = func(event, context)
             except BaseException as e:
                 res = e.to_dict()

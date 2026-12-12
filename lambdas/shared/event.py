@@ -13,8 +13,18 @@ def get_header(event: dict, name: str) -> str | None:
 
 
 def get_token(event: dict) -> str | None:
-    """요청 헤더에서 유저의 디스코드 OAuth 토큰(`Authorization`)을 꺼냅니다."""
-    return get_header(event, "Authorization")
+    """요청 헤더에서 유저의 디스코드 OAuth 토큰을 `Bearer <token>` 형태로 꺼냅니다.
+
+    헤더가 없거나 Bearer 형식이 아니면 None을 반환합니다.
+    """
+    header = get_header(event, "Authorization")
+    if header is None:
+        return None
+    scheme, _, token = header.partition(" ")
+    token = token.strip()
+    if scheme.lower() != "bearer" or not token:
+        return None
+    return f"Bearer {token}"
 
 
 def get_path_param(event: dict, name: str) -> str | None:
