@@ -5,6 +5,7 @@ import uuid
 from datetime import UTC, datetime
 
 from bot.admin_discord_interactions import service
+from bot.admin_discord_interactions.guides import find_guide
 from bot.admin_discord_interactions.purchase import (
     DEFAULT_MAX_LIMIT,
     MONTHLY_SUB,
@@ -92,6 +93,10 @@ def _dispatch(body: dict) -> dict:
         modal = COMMAND_MODALS.get(command_name)
         if modal is not None:
             return modal
+        if command_name == "가이드":
+            guide = find_guide(data.get("options", []))
+            if guide is not None:
+                return guide
 
     if interaction_type == TYPE.MODAL_SUBMIT:
         submit = MODAL_SUBMIT_HANDLERS.get(data.get("custom_id"))

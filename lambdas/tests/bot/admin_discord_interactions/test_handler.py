@@ -222,6 +222,35 @@ def test_command_opens_modal(command, custom_id):
     assert body["data"]["custom_id"] == custom_id
 
 
+def guide(topic, **kwargs):
+    options = [{"name": "주제", "type": 3, "value": topic}]
+    return interaction(
+        TYPE.APPLICATION_COMMAND, {"name": "가이드", "options": options}, **kwargs
+    )
+
+
+def test_guide_command_posts_public_message():
+    _, body = call(guide("server_id"))
+
+    assert body["type"] == INTERACTION_CALLBACK_TYPE.CHANNEL_MESSAGE_WITH_SOURCE
+    assert body["data"]["embeds"][0]["title"] == "서버 ID 복사 방법"
+    assert "flags" not in body["data"]
+
+
+def test_guide_command_with_unknown_topic_is_answered_privately():
+    _, body = call(guide("unknown"))
+
+    assert content(body) == "알 수 없는 요청입니다."
+    assert body["data"]["flags"] == 64
+
+
+def test_guide_command_is_admin_only():
+    _, body = call(guide("server_id", user_id="123"))
+
+    assert "권한이 없습니다" in content(body)
+    assert "embeds" not in body["data"]
+
+
 def test_purchase_modal_offers_all_products():
     _, body = call(interaction(TYPE.APPLICATION_COMMAND, {"name": "구독추가"}))
 
