@@ -41,8 +41,8 @@ export default function NotificationLimitCard({
       transition={{ delay: 0.05, duration: 0.4 }}
     >
       <Card className="bg-card border-border shadow-sm">
-        <CardContent className="px-6 flex flex-col gap-5">
-          <div className="flex items-center justify-between">
+        <CardContent>
+          <div className="mb-3 flex items-center justify-between">
             <div className="flex items-center gap-2">
               <Bell className="w-5 h-5 text-primary" />
               <span id={titleId} className="font-semibold">
@@ -75,8 +75,8 @@ export default function NotificationLimitCard({
             <PaymentSection serverId={serverId} serverName={serverName} />
           )}
 
-          <div className="pt-2 border-t border-border/60">
-            <p className="text-sm text-muted-foreground">
+          <div className="mt-4 border-t border-border/60 pt-3">
+            <p className="text-xs text-muted-foreground">
               슬롯 개수가 실제 알림 수와 다르면{" "}
               <button
                 type="button"
@@ -85,7 +85,7 @@ export default function NotificationLimitCard({
                 className="cursor-pointer whitespace-nowrap text-primary underline disabled:cursor-not-allowed disabled:opacity-50"
               >
                 <RefreshCw
-                  className={`inline-block mr-1 size-3.5 align-[-0.125em] ${syncSlots.isPending ? "animate-spin" : ""}`}
+                  className={`inline-block mr-1 size-3 align-[-0.125em] ${syncSlots.isPending ? "animate-spin" : ""}`}
                 />
                 강제 새로고침
               </button>
@@ -98,7 +98,7 @@ export default function NotificationLimitCard({
             errorTitle="슬롯 개수를 새로고침하지 못했습니다"
             successMessage={syncSuccessMessage}
             onClose={syncSlots.reset}
-            className="-mt-2"
+            className="mt-3"
           />
         </CardContent>
       </Card>

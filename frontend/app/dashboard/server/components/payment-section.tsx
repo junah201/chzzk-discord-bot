@@ -31,7 +31,7 @@ export default function PaymentSection({
       <div role="status">
         {paymentRequest && <PaymentNotice request={paymentRequest} />}
       </div>
-      <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
+      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
         <p className="text-sm text-muted-foreground">
           {expiresAt
             ? `구독 중 · ${formatDate(expiresAt)}까지`
@@ -74,7 +74,7 @@ function PaymentNotice({ request }: { request: PaymentRequest }) {
 
   if (request.status === "PENDING") {
     return (
-      <PolicyCallout title="입금 확인 중입니다" className="my-0">
+      <PolicyCallout title="입금 확인 중입니다" className="mt-4 mb-0">
         {product} · 관리자가 입금을 확인하면 바로 적용됩니다.
       </PolicyCallout>
     );
@@ -84,7 +84,7 @@ function PaymentNotice({ request }: { request: PaymentRequest }) {
       <PolicyCallout
         variant="success"
         title="결제가 적용되었습니다"
-        className="my-0"
+        className="mt-4 mb-0"
       >
         {product}
       </PolicyCallout>
@@ -94,7 +94,7 @@ function PaymentNotice({ request }: { request: PaymentRequest }) {
     <PolicyCallout
       variant="warning"
       title="입금을 확인하지 못했습니다"
-      className="my-0"
+      className="mt-4 mb-0"
     >
       {product} · 입금자명과 금액을 확인한 뒤 다시 신청하거나 서포트 서버로
       문의해 주세요.
