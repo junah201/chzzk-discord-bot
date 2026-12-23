@@ -2,7 +2,7 @@
 
 import { useState, type ReactNode } from "react";
 import Link from "next/link";
-import { ArrowDown, ArrowRight, Check, Minus } from "lucide-react";
+import { ArrowRight, Check, Minus } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
 import {
   PolicyTable,
@@ -14,6 +14,7 @@ import {
 } from "@/components/policy/policy-table";
 import routeMap from "@/constants/route-map";
 import { cn } from "@/lib/utils";
+import CheckoutButton from "@/components/payment/checkout-button";
 import { pricingPlans } from "./pricing-plans";
 import Reveal from "../components/reveal";
 
@@ -314,17 +315,14 @@ export default function SlotCalculator() {
             </li>
           </ul>
 
-          <LinkButton
-            href={plan.amount === 0 ? routeMap.DASHBOARD.HOME : "#payment"}
-            className="mt-auto"
-          >
-            {plan.amount === 0 ? "무료로 시작하기" : "결제 방법 보기"}
-            {plan.amount === 0 ? (
+          {plan.amount === 0 ? (
+            <LinkButton href={routeMap.DASHBOARD.HOME} className="mt-auto">
+              무료로 시작하기
               <ArrowRight className="size-4" />
-            ) : (
-              <ArrowDown className="size-4" />
-            )}
-          </LinkButton>
+            </LinkButton>
+          ) : (
+            <CheckoutButton planId={plan.id} className="mt-auto" />
+          )}
         </div>
       </section>
 

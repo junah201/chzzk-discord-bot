@@ -9,6 +9,9 @@ export const keys = {
   guild: (guildId: string | null) => [...keys.guilds(), guildId] as const,
   channels: (guildId: string | null) =>
     [...keys.all, "channels", guildId] as const,
+  guildStatus: (guildId: string | null) =>
+    [...keys.all, "guild-status", guildId] as const,
+  orders: (guildId: string) => [...keys.all, "orders", guildId] as const,
 };
 
 export const discordQueries = {

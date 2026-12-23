@@ -3,6 +3,8 @@ import { ArrowUpRight } from "lucide-react";
 import { Metadata } from "next";
 import Link from "next/link";
 import CopyButton from "@/components/copy-button";
+import { CheckoutResume } from "@/components/payment/checkout-button";
+import { BANK_ACCOUNT } from "@/constants/payment";
 import routeMap from "@/constants/route-map";
 import PricingFaq from "./pricing-faq";
 import Reveal from "../components/reveal";
@@ -23,8 +25,6 @@ export const metadata: Metadata = {
       "알림 5개까지는 무료입니다. 필요한 알림 수에 맞는 요금제를 확인하세요.",
   },
 };
-
-const ACCOUNT_NUMBER = "09550105001017";
 
 export default function Pricing() {
   return (
@@ -49,6 +49,7 @@ export default function Pricing() {
           </header>
 
           <SlotCalculator />
+          <CheckoutResume />
 
           <Reveal>
             <section
@@ -64,8 +65,8 @@ export default function Pricing() {
                   결제 방법
                 </h2>
                 <p className="mt-3 text-sm text-muted-foreground">
-                  계좌이체로 결제합니다. 입금한 뒤 서포트 서버에 알려 주시면
-                  확인하고 요금제를 적용해 드립니다.
+                  계좌이체로 결제합니다. 결제하기를 눌러 상품을 고르고, 입금한
+                  뒤 입금자명을 알려 주시면 확인하고 적용해 드립니다.
                 </p>
               </div>
               <ol className="space-y-3">
@@ -75,14 +76,14 @@ export default function Pricing() {
                   </span>
                   <div className="min-w-0 flex-1">
                     <p className="text-xs text-muted-foreground">
-                      IBK기업은행 · 예금주 김준아
+                      {BANK_ACCOUNT.bank} · 예금주 {BANK_ACCOUNT.holder}
                     </p>
                     <p className="mt-0.5 truncate font-bold tabular-nums">
-                      {ACCOUNT_NUMBER}
+                      {BANK_ACCOUNT.number}
                     </p>
                   </div>
                   <CopyButton
-                    value={ACCOUNT_NUMBER}
+                    value={BANK_ACCOUNT.number}
                     label="계좌번호 복사"
                     className="shrink-0 gap-1.5 rounded-md border border-border px-3 py-1.5 text-xs hover:border-primary hover:text-primary"
                     iconClassName="size-3.5"
@@ -101,8 +102,8 @@ export default function Pricing() {
                       02
                     </span>
                     <span className="flex-1 text-sm">
-                      서포트 서버에 입금자명, 요금제, 적용할 디스코드 서버를
-                      알려 주세요
+                      현금영수증이 필요하거나 궁금한 점이 있으면 입금하기 전에
+                      서포트 서버로 문의해 주세요
                     </span>
                     <ArrowUpRight className="size-4 shrink-0 text-muted-foreground transition-transform group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
                   </Link>

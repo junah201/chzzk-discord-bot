@@ -24,6 +24,27 @@ export interface Guild {
   approximate_member_count: number | null;
   current_count: number;
   max_limit: number;
+  // 서버 목록 응답에는 없고, 서버 하나를 조회할 때만 있다.
+  subscription_expires_at?: string | null;
+  payment_request?: PaymentRequest | null;
+}
+
+export interface PaymentRequest {
+  request_id: string;
+  product_type: string;
+  amount: number;
+  status: "PENDING" | "APPROVED" | "REJECTED";
+  requested_at: string;
+  processed_at?: string;
+}
+
+export interface Order {
+  product_type: string;
+  amount: number;
+  purchased_at: string;
+  period_end?: string;
+  previous_slot?: number;
+  final_slot?: number;
 }
 
 export interface SlotSyncResult {

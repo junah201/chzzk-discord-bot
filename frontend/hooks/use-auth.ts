@@ -9,6 +9,18 @@ import { removeCookie, setCookie } from "@/lib/cookie";
 import { sendGAEvent } from "@next/third-parties/google";
 
 const OAUTH_STATE_KEY = "discord-oauth-state";
+const LOGIN_RETURN_KEY = "login-return-path";
+
+/** 로그인이 끝나면 대시보드 대신 돌아올 사이트 안의 경로를 저장합니다. */
+export const saveLoginReturnPath = (path: string) => {
+  sessionStorage.setItem(LOGIN_RETURN_KEY, path);
+};
+
+const takeLoginReturnPath = () => {
+  const path = sessionStorage.getItem(LOGIN_RETURN_KEY);
+  sessionStorage.removeItem(LOGIN_RETURN_KEY);
+  return path;
+};
 
 export const useAuth = () => {
   const router = useRouter();
@@ -35,7 +47,7 @@ export const useAuth = () => {
       sendGAEvent("event", "login");
 
       toast.success("로그인했습니다.");
-      router.replace(routeMap.DASHBOARD.HOME);
+      router.replace(takeLoginReturnPath() ?? routeMap.DASHBOARD.HOME);
     },
     onError: (error) => {
       console.error("Login Failed", error);

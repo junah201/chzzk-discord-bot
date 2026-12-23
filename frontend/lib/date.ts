@@ -16,6 +16,16 @@ export const formatDateTime = (date: string | Date) => {
   return dateTimeFormatter.format(new Date(date));
 };
 
+const dateFormatter = new Intl.DateTimeFormat("sv-SE", {
+  dateStyle: "short",
+  timeZone: "Asia/Seoul",
+});
+
+/** 한국 시간 기준 YYYY-MM-DD */
+export const formatDate = (date: string | Date) => {
+  return dateFormatter.format(new Date(date));
+};
+
 export const fromNow = (date: string | Date) => {
   return dayjs(date).fromNow();
 };

@@ -213,6 +213,19 @@ export const ERROR_MESSAGES: Record<string, ErrorCopy> = {
       href: routeMap.DOCS.AUTO_CROSSPOST,
     },
   },
+  PAYMENT_REQUEST_PENDING: {
+    message: lines(
+      "이 서버에는 입금을 확인하고 있는 신청이 이미 있습니다.",
+      "확인이 끝난 뒤 다시 신청해 주세요.",
+    ),
+  },
+  PAYMENT_REQUEST_SEND_FAILED: {
+    message: lines(
+      "결제 신청을 관리자에게 전달하지 못했습니다. 잠시 후 다시 눌러 주세요.",
+      "이미 입금했는데 계속 실패하면 서포트 서버로 문의해 주세요.",
+    ),
+    help: SUPPORT_SERVER_HELP,
+  },
   INVALID_EMBED_COLOR: {
     message: "임베드 색상은 #RRGGBB 형식(예: #00FFA3)으로 입력해 주세요.",
   },

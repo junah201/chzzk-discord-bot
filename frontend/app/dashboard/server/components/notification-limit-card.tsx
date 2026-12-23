@@ -6,18 +6,19 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Progress } from "@/components/ui/progress";
 import { Skeleton } from "@/components/ui/skeleton";
 import { Bell, RefreshCw } from "lucide-react";
-import Link from "next/link";
-import routeMap from "@/constants/route-map";
 import { PolicyCallout } from "@/components/policy/policy-callout";
 import { useSyncSlots } from "@/hooks/use-sync-slots";
 import MutationAlert from "./mutation-alert";
 import { ServerContext } from "../server-context";
+import PaymentSection from "./payment-section";
 
 interface NotificationLimitCardProps {
+  serverName?: string;
   slots?: { currentCount: number; maxLimit: number };
 }
 
 export default function NotificationLimitCard({
+  serverName,
   slots,
 }: NotificationLimitCardProps) {
   const titleId = useId();
@@ -70,18 +71,11 @@ export default function NotificationLimitCard({
             <Skeleton className="h-2 w-full rounded-full" />
           )}
 
-          <div className="flex flex-col lg:flex-row items-start lg:items-center justify-between gap-1 lg:gap-3 pt-2 border-t border-border/60">
-            <p className="text-sm text-muted-foreground">
-              알림이 더 필요하다면{" "}
-              <Link
-                href={routeMap.PRICING}
-                target="_blank"
-                className="text-primary underline"
-              >
-                요금제
-              </Link>
-              를 확인해 보세요.
-            </p>
+          {serverName !== undefined && (
+            <PaymentSection serverId={serverId} serverName={serverName} />
+          )}
+
+          <div className="pt-2 border-t border-border/60">
             <p className="text-sm text-muted-foreground">
               슬롯 개수가 실제 알림 수와 다르면{" "}
               <button

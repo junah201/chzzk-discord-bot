@@ -54,6 +54,7 @@ function ServerDetail({ serverId }: { serverId: string }) {
         )}
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <NotificationLimitCard
+            serverName={serverData?.name}
             slots={
               serverData && {
                 currentCount: serverData.current_count || 0,
