@@ -56,7 +56,7 @@ export default function TermsOfService() {
   return (
     <PolicyLayout
       title="서비스 이용약관"
-      lastUpdated="2026년 11월 2일"
+      lastUpdated="2026년 12월 24일"
       notice={NOTICE}
       sections={SECTIONS}
     >
@@ -243,9 +243,9 @@ export default function TermsOfService() {
             </ul>
           </li>
           <li>
-            유료 서비스는 계좌이체로 결제합니다. 이용자가 입금 후{" "}
-            <SupportServerLink />에 알리면, 제공자가 입금을 확인한 뒤 유료
-            서비스를 적용합니다.
+            유료 서비스는 계좌이체로 결제합니다. 이용자가 입금한 뒤 치직
+            웹사이트에서 결제를 신청하거나 <SupportServerLink />에 알리면,
+            제공자가 입금을 확인하고 유료 서비스를 적용합니다.
           </li>
           <li>
             유료 서비스는 결제 시 지정한 디스코드 서버에만 적용되며, 다른 서버로
@@ -364,7 +364,7 @@ export default function TermsOfService() {
       </PolicySection>
 
       <PolicySection id="addendum" index={13} title="부칙">
-        <p>본 약관은 2026년 11월 9일부터 시행합니다.</p>
+        <p>본 약관은 2026년 12월 31일부터 시행합니다.</p>
       </PolicySection>
     </PolicyLayout>
   );

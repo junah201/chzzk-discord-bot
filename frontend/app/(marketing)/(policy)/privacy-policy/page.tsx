@@ -90,7 +90,7 @@ export default function PrivacyPolicy() {
   return (
     <PolicyLayout
       title="개인정보 처리방침"
-      lastUpdated="2026년 11월 2일"
+      lastUpdated="2026년 12월 24일"
       notice={NOTICE}
       sections={SECTIONS}
     >
@@ -161,10 +161,13 @@ export default function PrivacyPolicy() {
               </PolicyTd>
               <PolicyTd>
                 <ul className="list-disc pl-4 space-y-1">
-                  <li>결제자 디스코드 ID, 적용 대상 디스코드 서버 ID</li>
                   <li>
-                    상품 종류, 결제 금액, 결제 일시, 결제 상태, 구독 만료일,
-                    알림 슬롯 변경 내역
+                    결제자 디스코드 ID와 사용자명, 적용 대상 디스코드 서버 ID와
+                    서버 이름
+                  </li>
+                  <li>
+                    상품 종류, 결제 금액, 신청 및 결제 일시, 결제 상태, 구독
+                    기간, 알림 슬롯 변경 내역
                   </li>
                   <li>입금자명(계좌이체 입금 확인용)</li>
                 </ul>
@@ -173,7 +176,7 @@ export default function PrivacyPolicy() {
                 입금 확인, 유료 서비스 적용, 구독 관리, 환불 및 분쟁 처리
               </PolicyTd>
               <PolicyTd className="font-semibold">
-                결제일로부터 5년
+                결제일(결제되지 않은 신청은 신청일)로부터 5년
                 <br />
                 <span className="text-xs text-muted-foreground font-normal">
                   (「전자상거래 등에서의 소비자보호에 관한 법률」)
@@ -231,7 +234,8 @@ export default function PrivacyPolicy() {
             대시보드의 ‘서버 목록’은 이용자가 관리자 권한을 가진 서버를 보여주기
             위해 접속할 때마다 디스코드에서 불러와 화면에 표시합니다.{" "}
             <strong>
-              알림을 등록하기 전까지는 해당 서버의 정보를 저장하지 않습니다.
+              알림을 등록하거나 결제를 신청하기 전까지는 해당 서버의 정보를
+              저장하지 않습니다.
             </strong>
           </p>
         </div>
@@ -486,7 +490,8 @@ export default function PrivacyPolicy() {
             공지합니다. 처리하는 개인정보 항목이 늘어나는 등 이용자에게 중요한
             변경은 시행일 30일 전부터 공지합니다.
           </li>
-          <li>이 처리방침은 2026년 11월 9일부터 시행합니다.</li>
+          <li>이 처리방침은 2027년 1월 23일부터 시행합니다.</li>
+          <li>이전 처리방침: 2026년 11월 9일 시행</li>
           <li>이전 처리방침: 2025년 3월 8일 시행</li>
         </ol>
       </PolicySection>
