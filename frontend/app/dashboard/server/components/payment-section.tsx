@@ -1,43 +1,80 @@
 "use client";
 
-import { useState } from "react";
+import { use, useState } from "react";
 import { Receipt } from "lucide-react";
 import OrderHistoryDialog from "@/components/payment/order-history-dialog";
 import PaymentDialog from "@/components/payment/payment-dialog";
 import { PolicyCallout } from "@/components/policy/policy-callout";
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { formatPrice, getProductName } from "@/constants/payment";
+import { DEFAULT_SLOT_LIMIT, SUBSCRIPTION_SLOT_LIMIT } from "@/constants/slots";
 import { useGuildStatus } from "@/hooks/use-payments";
 import { formatDate } from "@/lib/date";
 import type { PaymentRequest } from "@/types/api";
+import { ServerContext } from "../server-context";
 
 interface PaymentSectionProps {
-  serverId: string;
-  serverName: string;
+  serverName?: string;
+  maxLimit?: number;
+}
+
+function getPlanName(maxLimit: number, isSubscribed: boolean) {
+  if (isSubscribed) return "월 정기 구독";
+  if (maxLimit === DEFAULT_SLOT_LIMIT) return "무료 플랜";
+  return `슬롯 ${maxLimit}개 이용 중`;
 }
 
 export default function PaymentSection({
-  serverId,
   serverName,
+  maxLimit,
 }: PaymentSectionProps) {
+  const { serverId } = use(ServerContext);
   const [isPaymentOpen, setIsPaymentOpen] = useState(false);
   const [isHistoryOpen, setIsHistoryOpen] = useState(false);
-  const { data: status } = useGuildStatus(serverId);
+  const { data: status, isPending } = useGuildStatus(serverId);
   const expiresAt = status?.subscription_expires_at;
   const paymentRequest = status?.payment_request;
 
-  return (
-    <>
-      <div role="status">
-        {paymentRequest && <PaymentNotice request={paymentRequest} />}
+  if (serverName === undefined || maxLimit === undefined) {
+    return (
+      <div className="p-6">
+        <Skeleton className="h-7 w-32" />
+        <Skeleton className="mt-1 h-5 w-60 max-w-full" />
       </div>
-      <div className="mt-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
-        <p className="text-sm text-muted-foreground">
-          {expiresAt
-            ? `구독 중 · ${formatDate(expiresAt)}까지`
-            : "알림이 더 필요하면 슬롯을 추가하거나 구독해 보세요."}
-        </p>
+    );
+  }
+
+  return (
+    <div className="p-6">
+      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
+        {isPending ? (
+          <div>
+            <Skeleton className="h-7 w-32" />
+            <Skeleton className="mt-1 h-5 w-60 max-w-full" />
+          </div>
+        ) : (
+          <div>
+            <p className="text-lg font-semibold">
+              {getPlanName(maxLimit, Boolean(expiresAt))}
+            </p>
+            <p className="mt-1 text-sm text-muted-foreground">
+              {expiresAt
+                ? `${formatDate(expiresAt)}까지 이용할 수 있습니다.`
+                : maxLimit === SUBSCRIPTION_SLOT_LIMIT
+                  ? `알림을 ${maxLimit}개까지 등록할 수 있습니다.`
+                  : "알림이 더 필요하면 슬롯을 추가하거나 구독해 보세요."}
+            </p>
+          </div>
+        )}
         <div className="flex shrink-0 gap-2">
+          <Button
+            size="sm"
+            disabled={paymentRequest?.status === "PENDING"}
+            onClick={() => setIsPaymentOpen(true)}
+          >
+            {expiresAt ? "구독 연장" : "결제하기"}
+          </Button>
           <Button
             variant="secondary"
             size="sm"
@@ -46,14 +83,10 @@ export default function PaymentSection({
             <Receipt className="size-4" />
             구매 내역
           </Button>
-          <Button
-            size="sm"
-            disabled={paymentRequest?.status === "PENDING"}
-            onClick={() => setIsPaymentOpen(true)}
-          >
-            {expiresAt ? "구독 연장" : "결제하기"}
-          </Button>
         </div>
+      </div>
+      <div role="status">
+        {paymentRequest && <PaymentNotice request={paymentRequest} />}
       </div>
       <PaymentDialog
         open={isPaymentOpen}
@@ -65,7 +98,7 @@ export default function PaymentSection({
         onOpenChange={setIsHistoryOpen}
         serverId={serverId}
       />
-    </>
+    </div>
   );
 }
 

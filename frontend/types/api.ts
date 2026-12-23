@@ -47,6 +47,11 @@ export interface Order {
   final_slot?: number;
 }
 
+export interface SlotUsage {
+  currentCount: number;
+  maxLimit: number;
+}
+
 export interface SlotSyncResult {
   current_count: number;
   previous_count: number;

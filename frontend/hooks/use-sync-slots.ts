@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import { keys as discordKeys } from "@/queries/discord";
+import { keys as notificationKeys } from "@/queries/notifications";
 import { Guild, SlotSyncResult } from "@/types/api";
 
 export const useSyncSlots = (guildId: string) => {
@@ -25,6 +26,9 @@ export const useSyncSlots = (guildId: string) => {
           guild.id === guildId ? withResult(guild) : guild,
         ),
       );
+      queryClient.invalidateQueries({
+        queryKey: notificationKeys.listByGuildId(guildId),
+      });
     },
   });
 };

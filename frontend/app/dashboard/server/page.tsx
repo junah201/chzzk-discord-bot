@@ -43,6 +43,10 @@ function ServerDetail({ serverId }: { serverId: string }) {
   const { data: serverData } = useQuery(useGuildOptions(serverId));
 
   const isSubscription = serverData?.max_limit === SUBSCRIPTION_SLOT_LIMIT;
+  const slots = serverData && {
+    currentCount: serverData.current_count || 0,
+    maxLimit: serverData.max_limit || DEFAULT_SLOT_LIMIT,
+  };
 
   return (
     <ServerProvider value={{ serverId, isSubscription }}>
@@ -53,15 +57,7 @@ function ServerDetail({ serverId }: { serverId: string }) {
           <ServerHeaderSkeleton />
         )}
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <NotificationLimitCard
-            serverName={serverData?.name}
-            slots={
-              serverData && {
-                currentCount: serverData.current_count || 0,
-                maxLimit: serverData.max_limit || DEFAULT_SLOT_LIMIT,
-              }
-            }
-          />
+          <NotificationLimitCard serverName={serverData?.name} slots={slots} />
         </div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-6">
           <AddNotificationForm />
