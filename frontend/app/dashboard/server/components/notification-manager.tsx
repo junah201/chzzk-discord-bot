@@ -203,6 +203,30 @@ function NotificationRow({
 }) {
   const { test } = useNotificationActions(n.guild_id);
 
+  const handleTest = () => {
+    // 페이지 이동이나 검색으로 행이 언마운트되어도 결과를 알리도록 promise로 처리
+    test
+      .mutateAsync({
+        guild_id: n.guild_id,
+        channel_id: n.channel_id,
+        chzzk_id: n.chzzk_id,
+      })
+      .then(() =>
+        onFeedback({
+          variant: "success",
+          title: `${getNotificationLabel(n)} 테스트 알림을 보냈습니다.`,
+        }),
+      )
+      .catch((error) =>
+        onFeedback({
+          variant: "destructive",
+          title: `${getNotificationLabel(n)} 테스트 알림을 보내지 못했습니다`,
+          description: getErrorMessage(error),
+          help: getErrorHelp(error),
+        }),
+      );
+  };
+
   return (
     <PolicyTr className="group hover:bg-muted/40 transition-colors">
       <PolicyTd className="pl-6 py-4 flex items-center gap-2 whitespace-nowrap">
@@ -284,29 +308,7 @@ function NotificationRow({
           size="sm"
           variant="secondary"
           disabled={test.isPending}
-          onClick={() =>
-            test.mutate(
-              {
-                guild_id: n.guild_id,
-                channel_id: n.channel_id,
-                chzzk_id: n.chzzk_id,
-              },
-              {
-                onSuccess: () =>
-                  onFeedback({
-                    variant: "success",
-                    title: `${getNotificationLabel(n)} 테스트 알림을 보냈습니다.`,
-                  }),
-                onError: (error) =>
-                  onFeedback({
-                    variant: "destructive",
-                    title: `${getNotificationLabel(n)} 테스트 알림을 보내지 못했습니다`,
-                    description: getErrorMessage(error),
-                    help: getErrorHelp(error),
-                  }),
-              },
-            )
-          }
+          onClick={handleTest}
         >
           {test.isPending ? (
             <Loader2 className="h-4 w-4 animate-spin" />
