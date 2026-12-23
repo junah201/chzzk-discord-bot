@@ -66,7 +66,7 @@ function ServerDetail({ serverId }: { serverId: string }) {
           <AddNotificationForm />
         </div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <NotificationManager />
+          <NotificationManager key={serverId} />
         </div>
       </ServerBotGuard>
     </ServerProvider>

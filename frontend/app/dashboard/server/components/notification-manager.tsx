@@ -1,6 +1,6 @@
 "use client";
 
-import { CSSProperties, use, useState } from "react";
+import { CSSProperties, use, useRef, useState } from "react";
 import { formatDateTime, fromNow } from "@/lib/date";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
@@ -8,6 +8,7 @@ import { motion } from "motion/react";
 import { notificationQueries } from "@/queries/notifications";
 import { Notification } from "@/types/api";
 import { Button } from "@/components/ui/button";
+import { Pagination } from "@/components/ui/pagination";
 import {
   PolicyTable,
   PolicyThead,
@@ -30,7 +31,7 @@ import { DISCORD_COLORS } from "@/lib/discord";
 import { useNotificationActions } from "@/hooks/use-notifications";
 import DeleteNotificationDialog from "./delete-notification-dialog";
 import EditNotificationDialog from "./edit-notification-dialog";
-import { ExternalLink, Loader2, Send } from "lucide-react";
+import { ExternalLink, Loader2, Search, Send } from "lucide-react";
 import CopyButton from "@/components/copy-button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -42,6 +43,13 @@ import {
 } from "./mutation-alert";
 import { ServerContext } from "../server-context";
 
+const PAGE_SIZE = 15;
+
+const matchesKeyword = (n: Notification, keyword: string) =>
+  [n.channel_name, n.channel_id, n.chzzk_name, n.chzzk_id].some((value) =>
+    value?.toLowerCase().includes(keyword),
+  );
+
 export default function NotificationManager() {
   const { serverId } = use(ServerContext);
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
@@ -50,13 +58,31 @@ export default function NotificationManager() {
   });
   const [feedback, setFeedback] = useState<Feedback | null>(null);
   const [feedbackKey, setFeedbackKey] = useState(0);
+  const [keyword, setKeyword] = useState("");
+  const [page, setPage] = useState(1);
+  const listRef = useRef<HTMLDivElement>(null);
 
   const handleFeedback = (next: Feedback) => {
     setFeedback(next);
     setFeedbackKey((key) => key + 1);
   };
 
+  const handlePageChange = (next: number) => {
+    setPage(next);
+    listRef.current?.scrollIntoView({ block: "start" });
+  };
+
   const notifications = Array.isArray(data) ? data : [];
+  const normalized = keyword.trim().toLowerCase();
+  const filtered = normalized
+    ? notifications.filter((n) => matchesKeyword(n, normalized))
+    : notifications;
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const currentPage = Math.min(page, totalPages);
+  const visible = filtered.slice(
+    (currentPage - 1) * PAGE_SIZE,
+    currentPage * PAGE_SIZE,
+  );
 
   return (
     <motion.div
@@ -65,13 +91,30 @@ export default function NotificationManager() {
       transition={{ delay: 0.25, duration: 0.4 }}
       className="space-y-4"
     >
-      <div className="flex items-center justify-between">
+      <div className="flex flex-col gap-4 md:flex-row md:items-end md:justify-between">
         <div>
           <h2 className="text-2xl font-bold tracking-tight">알림 목록</h2>
           <p className="text-sm text-muted-foreground mt-1">
             등록한 알림을 수정하거나 테스트 알림을 보낼 수 있습니다.
           </p>
         </div>
+
+        {notifications.length > 0 && (
+          <label className="relative block w-full md:w-72">
+            <span className="sr-only">알림 검색</span>
+            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+            <input
+              type="search"
+              value={keyword}
+              onChange={(e) => {
+                setKeyword(e.target.value);
+                setPage(1);
+              }}
+              placeholder="채널 이름 또는 ID로 검색"
+              className="h-10 w-full rounded-lg border border-border bg-card pr-3 pl-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
+            />
+          </label>
+        )}
       </div>
 
       {feedback && (
@@ -90,7 +133,7 @@ export default function NotificationManager() {
         </Alert>
       )}
 
-      <div className="">
+      <div ref={listRef} className="scroll-mt-20">
         {isLoading ? (
           <NotificationTableLoading />
         ) : isError ? (
@@ -112,11 +155,26 @@ export default function NotificationManager() {
           </Alert>
         ) : notifications.length === 0 ? (
           <NotificationTableEmpty />
+        ) : filtered.length === 0 ? (
+          <p className="py-12 text-center text-sm text-muted-foreground">
+            ‘{keyword.trim()}’(이)가 들어간 알림이 없습니다.
+          </p>
         ) : (
-          <NotificationTable
-            notifications={notifications}
-            onFeedback={handleFeedback}
-          />
+          <>
+            <NotificationTable
+              notifications={visible}
+              onFeedback={handleFeedback}
+            />
+            {totalPages > 1 && (
+              <Pagination
+                label="알림 목록 페이지"
+                className="mt-4"
+                page={currentPage}
+                totalPages={totalPages}
+                onPageChange={handlePageChange}
+              />
+            )}
+          </>
         )}
       </div>
     </motion.div>
