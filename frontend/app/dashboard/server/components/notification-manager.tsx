@@ -32,7 +32,7 @@ import { useNotificationActions } from "@/hooks/use-notifications";
 import AddNotificationDialog from "./add-notification-dialog";
 import DeleteNotificationDialog from "./delete-notification-dialog";
 import EditNotificationDialog from "./edit-notification-dialog";
-import { ExternalLink, Loader2, Plus, Search, Send } from "lucide-react";
+import { ExternalLink, Loader2, Pause, Plus, Search, Send } from "lucide-react";
 import CopyButton from "@/components/copy-button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -81,6 +81,7 @@ export default function NotificationManager({
   };
 
   const remaining = slots && slots.maxLimit - slots.currentCount;
+  const isOverLimit = remaining !== undefined && remaining < 0;
   const canAdd = remaining !== undefined && remaining > 0;
   const notifications = Array.isArray(data) ? data : [];
   const normalized = keyword.trim().toLowerCase();
@@ -192,6 +193,7 @@ export default function NotificationManager({
           <>
             <NotificationTable
               notifications={visible}
+              isOverLimit={isOverLimit}
               onFeedback={handleFeedback}
             />
             {totalPages > 1 && (
@@ -245,17 +247,18 @@ function NotificationTableEmpty({
 
 function NotificationTable({
   notifications,
+  isOverLimit,
   onFeedback,
 }: {
   notifications: Notification[];
+  isOverLimit: boolean;
   onFeedback: (feedback: Feedback) => void;
 }) {
   return (
     <PolicyTable className="min-w-full text-left">
       <PolicyThead className="bg-muted/50 border-b border-border">
-        <PolicyTh className="whitespace-nowrap pl-6">치지직 채널</PolicyTh>
-        <PolicyTh className="whitespace-nowrap">디스코드 채널</PolicyTh>
-        <PolicyTh className="whitespace-nowrap">최근 알림</PolicyTh>
+        <PolicyTh className="whitespace-nowrap pl-6">채널</PolicyTh>
+        <PolicyTh className="whitespace-nowrap">상태</PolicyTh>
         <PolicyTh className="w-40">테스트 알림</PolicyTh>
         <PolicyTh className="w-40">수정</PolicyTh>
         <PolicyTh className="w-40">삭제</PolicyTh>
@@ -266,6 +269,7 @@ function NotificationTable({
           <NotificationRow
             key={`${n.chzzk_id}-${n.channel_id}`}
             notification={n}
+            isOverLimit={isOverLimit}
             onFeedback={onFeedback}
           />
         ))}
@@ -281,20 +285,54 @@ function ChzzkIdCopyButton({ chzzkId }: { chzzkId: string }) {
     <CopyButton
       value={chzzkId}
       label="치지직 채널 ID 복사"
-      className="gap-1 w-fit mt-0.5 whitespace-nowrap text-xs font-mono"
+      className="gap-1 whitespace-nowrap text-xs font-mono"
       iconClassName="w-3 h-3"
     >
-      <span className="md:hidden">{shortenedId}</span>
-      <span className="hidden md:inline">{chzzkId}</span>
+      {shortenedId}
     </CopyButton>
+  );
+}
+
+function NotificationStatus({
+  notification: n,
+}: {
+  notification: Notification;
+}) {
+  const isSuccess = n.last_noti_status === "SUCCESS";
+
+  return (
+    <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground">
+      {n.disable_notification && (
+        <span className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-2 py-0.5 font-medium text-foreground">
+          <Pause className="size-3.5 fill-current" />
+          일시 중지됨
+        </span>
+      )}
+      {n.last_noti_at ? (
+        <Tooltip delayDuration={200}>
+          <TooltipTrigger asChild>
+            <span className={cn("cursor-help", !isSuccess && "text-rose-400")}>
+              {fromNow(n.last_noti_at)} {isSuccess ? "전송" : "전송 실패"}
+            </span>
+          </TooltipTrigger>
+          <TooltipContent className="text-xs bg-foreground text-background">
+            {formatDateTime(n.last_noti_at)}
+          </TooltipContent>
+        </Tooltip>
+      ) : (
+        <span>아직 보낸 알림 없음</span>
+      )}
+    </div>
   );
 }
 
 function NotificationRow({
   notification: n,
+  isOverLimit,
   onFeedback,
 }: {
   notification: Notification;
+  isOverLimit: boolean;
   onFeedback: (feedback: Feedback) => void;
 }) {
   const { test } = useNotificationActions(n.guild_id);
@@ -336,67 +374,38 @@ function NotificationRow({
           </AvatarFallback>
         </Avatar>
         <div className="flex flex-col">
+          <div className="flex items-center gap-2">
+            <a
+              href={getChzzkChannelUrl(n.chzzk_id)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="group/link flex items-center gap-1.5 font-medium text-foreground hover:text-primary transition-colors"
+            >
+              <span
+                className="max-w-24 truncate md:max-w-40"
+                title={n.chzzk_name}
+              >
+                {n.chzzk_name || "치지직 채널"}
+              </span>
+              <ExternalLink className="hidden md:block w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 group-focus-visible/link:opacity-50 transition-opacity" />
+            </a>
+            <ChzzkIdCopyButton chzzkId={n.chzzk_id} />
+          </div>
           <a
-            href={getChzzkChannelUrl(n.chzzk_id)}
+            href={getDiscordChannelUrl(n.guild_id, n.channel_id)}
             target="_blank"
             rel="noopener noreferrer"
-            className="flex items-center gap-1.5 font-medium text-foreground hover:text-primary transition-colors w-fit"
+            title={n.channel_name}
+            className="w-fit max-w-60 truncate text-sm text-(--blurple) hover:underline"
+            style={{ "--blurple": DISCORD_COLORS.blurple } as CSSProperties}
           >
-            {n.chzzk_name || "치지직 채널"}
-            <ExternalLink className="w-3 h-3 opacity-0 group-hover:opacity-50 transition-opacity" />
+            # {n.channel_name || "채널로 이동"}
           </a>
-          <ChzzkIdCopyButton chzzkId={n.chzzk_id} />
         </div>
       </PolicyTd>
 
       <PolicyTd className="whitespace-nowrap">
-        <a
-          href={getDiscordChannelUrl(n.guild_id, n.channel_id)}
-          target="_blank"
-          rel="noopener noreferrer"
-          title={n.channel_name}
-          className="inline-flex max-w-60 items-center gap-1.5 px-2.5 py-1 rounded-md bg-(--blurple)/10 text-(--blurple) text-sm font-medium whitespace-nowrap hover:bg-(--blurple)/20 transition-colors"
-          style={{ "--blurple": DISCORD_COLORS.blurple } as CSSProperties}
-        >
-          <span className="text-xs">#</span>
-          <span className="truncate">{n.channel_name || "채널로 이동"}</span>
-        </a>
-      </PolicyTd>
-
-      <PolicyTd className="whitespace-nowrap">
-        {n.last_noti_at ? (
-          <div className="flex items-center gap-1.5">
-            <Tooltip delayDuration={200}>
-              <TooltipTrigger asChild>
-                <div className="flex items-center gap-1.5 text-sm text-foreground/90 hover:text-primary cursor-help transition-colors">
-                  <span className="font-medium">{fromNow(n.last_noti_at)}</span>
-                </div>
-              </TooltipTrigger>
-              <TooltipContent className="text-xs bg-foreground text-background">
-                {formatDateTime(n.last_noti_at)}
-              </TooltipContent>
-            </Tooltip>
-
-            <div
-              className={cn(
-                "inline-flex items-center gap-1.5 px-2.5 py-1 rounded-md text-sm font-medium transition-colors cursor-default",
-                n.last_noti_status === "SUCCESS"
-                  ? "bg-emerald-500/10 text-emerald-400 hover:bg-emerald-500/20"
-                  : "bg-rose-500/10 text-rose-400 hover:bg-rose-500/20",
-              )}
-            >
-              {n.last_noti_status === "SUCCESS" ? (
-                <>전송 성공</>
-              ) : (
-                <>전송 실패</>
-              )}
-            </div>
-          </div>
-        ) : (
-          <div className="flex items-center gap-2 text-muted-foreground/50 py-1">
-            <span className="text-sm">아직 없음</span>
-          </div>
-        )}
+        <NotificationStatus notification={n} />
       </PolicyTd>
 
       <PolicyTd>
@@ -416,7 +425,11 @@ function NotificationRow({
       </PolicyTd>
 
       <PolicyTd>
-        <EditNotificationDialog notification={n} onFeedback={onFeedback} />
+        <EditNotificationDialog
+          notification={n}
+          disabled={isOverLimit}
+          onFeedback={onFeedback}
+        />
       </PolicyTd>
 
       <PolicyTd>

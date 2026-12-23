@@ -25,11 +25,13 @@ import MutationAlert, {
 
 interface EditNotificationDialogProps {
   notification: Notification;
+  disabled?: boolean;
   onFeedback?: (feedback: Feedback) => void;
 }
 
 export default function EditNotificationDialog({
   notification,
+  disabled,
   onFeedback,
 }: EditNotificationDialogProps) {
   const [open, setOpen] = useState(false);
@@ -68,6 +70,7 @@ export default function EditNotificationDialog({
         <Button
           size="sm"
           variant="outline"
+          disabled={disabled}
           className="h-8 gap-1.5 hover:bg-secondary hover:text-foreground"
         >
           {update.isPending ? (
