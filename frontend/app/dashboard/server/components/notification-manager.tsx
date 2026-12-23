@@ -6,7 +6,7 @@ import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 
 import { notificationQueries } from "@/queries/notifications";
-import { Notification } from "@/types/api";
+import type { Notification, SlotUsage } from "@/types/api";
 import { Button } from "@/components/ui/button";
 import { Pagination } from "@/components/ui/pagination";
 import {
@@ -29,9 +29,10 @@ import {
 import { cn } from "@/lib/utils";
 import { DISCORD_COLORS } from "@/lib/discord";
 import { useNotificationActions } from "@/hooks/use-notifications";
+import AddNotificationDialog from "./add-notification-dialog";
 import DeleteNotificationDialog from "./delete-notification-dialog";
 import EditNotificationDialog from "./edit-notification-dialog";
-import { ExternalLink, Loader2, Search, Send } from "lucide-react";
+import { ExternalLink, Loader2, Plus, Search, Send } from "lucide-react";
 import CopyButton from "@/components/copy-button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -50,7 +51,13 @@ const matchesKeyword = (n: Notification, keyword: string) =>
     value?.toLowerCase().includes(keyword),
   );
 
-export default function NotificationManager() {
+interface NotificationManagerProps {
+  slots?: SlotUsage;
+}
+
+export default function NotificationManager({
+  slots,
+}: NotificationManagerProps) {
   const { serverId } = use(ServerContext);
   const { data, isLoading, isError, error, refetch, isFetching } = useQuery({
     ...notificationQueries.listByGuildId(serverId),
@@ -60,6 +67,7 @@ export default function NotificationManager() {
   const [feedbackKey, setFeedbackKey] = useState(0);
   const [keyword, setKeyword] = useState("");
   const [page, setPage] = useState(1);
+  const [isAddOpen, setIsAddOpen] = useState(false);
   const listRef = useRef<HTMLDivElement>(null);
 
   const handleFeedback = (next: Feedback) => {
@@ -72,6 +80,8 @@ export default function NotificationManager() {
     listRef.current?.scrollIntoView({ block: "start" });
   };
 
+  const remaining = slots && slots.maxLimit - slots.currentCount;
+  const canAdd = remaining !== undefined && remaining > 0;
   const notifications = Array.isArray(data) ? data : [];
   const normalized = keyword.trim().toLowerCase();
   const filtered = normalized
@@ -99,23 +109,39 @@ export default function NotificationManager() {
           </p>
         </div>
 
-        {notifications.length > 0 && (
-          <label className="relative block w-full md:w-72">
-            <span className="sr-only">알림 검색</span>
-            <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
-            <input
-              type="search"
-              value={keyword}
-              onChange={(e) => {
-                setKeyword(e.target.value);
-                setPage(1);
-              }}
-              placeholder="채널 이름 또는 ID로 검색"
-              className="h-10 w-full rounded-lg border border-border bg-card pr-3 pl-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
-            />
-          </label>
-        )}
+        <div className="flex flex-col gap-2 sm:flex-row">
+          {notifications.length > 0 && (
+            <label className="relative block w-full md:w-72">
+              <span className="sr-only">알림 검색</span>
+              <Search className="pointer-events-none absolute top-1/2 left-3 size-4 -translate-y-1/2 text-muted-foreground" />
+              <input
+                type="search"
+                value={keyword}
+                onChange={(e) => {
+                  setKeyword(e.target.value);
+                  setPage(1);
+                }}
+                placeholder="채널 이름 또는 ID로 검색"
+                className="h-10 w-full rounded-lg border border-border bg-card pr-3 pl-9 text-sm outline-none transition-colors placeholder:text-muted-foreground focus:border-primary/60"
+              />
+            </label>
+          )}
+          <AddNotificationDialog
+            open={isAddOpen}
+            onOpenChange={setIsAddOpen}
+            disabled={!canAdd}
+            onFeedback={handleFeedback}
+          />
+        </div>
       </div>
+
+      {remaining !== undefined && remaining <= 0 && (
+        <p className="text-sm text-muted-foreground md:text-right">
+          {remaining < 0
+            ? `알림을 추가하려면 ${1 - remaining}개 이상 삭제하거나 슬롯을 늘려 주세요.`
+            : "알림을 추가하려면 기존 알림을 삭제하거나 슬롯을 늘려 주세요."}
+        </p>
+      )}
 
       {feedback && (
         <Alert
@@ -154,7 +180,10 @@ export default function NotificationManager() {
             </AlertDescription>
           </Alert>
         ) : notifications.length === 0 ? (
-          <NotificationTableEmpty />
+          <NotificationTableEmpty
+            canAdd={canAdd}
+            onAdd={() => setIsAddOpen(true)}
+          />
         ) : filtered.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">
             ‘{keyword.trim()}’(이)가 들어간 알림이 없습니다.
@@ -192,15 +221,24 @@ function NotificationTableLoading() {
   );
 }
 
-function NotificationTableEmpty() {
+function NotificationTableEmpty({
+  canAdd,
+  onAdd,
+}: {
+  canAdd: boolean;
+  onAdd: () => void;
+}) {
   return (
     <div className="flex flex-col items-center justify-center py-16 bg-card/50 rounded-md border border-border overflow-hidden">
       <p className="text-sm text-muted-foreground font-medium">
         아직 등록한 알림이 없습니다.
       </p>
       <p className="text-xs text-muted-foreground/60 mt-1">
-        위의 알림 추가에서 치지직 채널을 등록해 보세요.
+        치지직 채널을 등록하면 방송이 시작될 때 디스코드로 알려 드립니다.
       </p>
+      <Button size="sm" className="mt-4" disabled={!canAdd} onClick={onAdd}>
+        <Plus className="size-4" />첫 알림 추가
+      </Button>
     </div>
   );
 }

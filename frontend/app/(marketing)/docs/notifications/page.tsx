@@ -28,6 +28,10 @@ export default function NotificationsPage() {
           해당 서버의 관리자 권한이 있는지 확인해 주세요.
         </PolicyCallout>
         <li>
+          알림 목록 위의 <strong>알림 추가</strong> 버튼을 눌러 알림 추가 창을
+          엽니다.
+        </li>
+        <li>
           <strong>치지직 ID</strong>를 입력하고, 알림을 받을{" "}
           <strong>디스코드 채널</strong>을 고릅니다. 오른쪽(좁은 화면에서는
           아래쪽) 미리보기에서 알림이 어떻게 보일지 바로 확인할 수 있습니다.
@@ -53,7 +57,7 @@ export default function NotificationsPage() {
       <h2>테스트 및 확인</h2>
       <ol>
         <li>
-          <strong>알림 추가</strong> 버튼을 눌러 저장합니다.
+          창 아래의 <strong>알림 추가</strong> 버튼을 눌러 저장합니다.
         </li>
         <PolicyCallout variant="warning" title="알림 추가에 실패했나요?">
           <Link href={routeMap.DOCS.TROUBLESHOOTING} target="_blank">
@@ -62,8 +66,8 @@ export default function NotificationsPage() {
           를 참고해주세요.
         </PolicyCallout>
         <li>
-          아래 알림 목록에 새 알림이 생기면 <strong>테스트 알림 보내기</strong>
-          를 누릅니다. 알림이 많다면 검색창에 채널 이름이나 ID를 입력해 찾을 수
+          알림 목록에 새 알림이 생기면 <strong>테스트 알림 보내기</strong>를
+          누릅니다. 알림이 많다면 검색창에 채널 이름이나 ID를 입력해 찾을 수
           있습니다.
         </li>
         <li>

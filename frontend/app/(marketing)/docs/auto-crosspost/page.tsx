@@ -46,7 +46,7 @@ export default function AutoCrosspostPage() {
           고릅니다.
         </li>
         <li>
-          새 알림은 알림 추가 폼에서, 기존 알림은 알림 목록의{" "}
+          새 알림은 알림 추가 창에서, 기존 알림은 알림 목록의{" "}
           <strong>수정</strong>에서 <strong>공지 채널 자동 게시</strong>를
           체크합니다. 공지 채널이 아니면 체크할 수 없습니다.
         </li>

@@ -58,7 +58,9 @@ export default function CustomWebhookPage() {
         <li>
           <strong>커스텀 웹훅 URL</strong> 칸에 복사한 URL을 붙여 넣습니다.
           <ul>
-            <li>새 알림: 알림 추가 폼에서 입력합니다.</li>
+            <li>
+              새 알림: <strong>알림 추가</strong>를 누른 뒤 입력합니다.
+            </li>
             <li>
               기존 알림: 알림 목록에서 <strong>수정</strong>을 누른 뒤
               입력합니다.

@@ -7,7 +7,6 @@ import ServerHeaderSkeleton from "./components/server-header-skeleton";
 import ServerHeader from "./components/server-header";
 import { useRouter, useSearchParams } from "next/navigation";
 import routeMap from "@/constants/route-map";
-import AddNotificationForm from "./components/add-notification-form";
 import { useGuildOptions } from "@/hooks/use-guild-options";
 import NotificationManager from "./components/notification-manager";
 import ServerBotGuard from "./components/server-bot-guard";
@@ -60,10 +59,7 @@ function ServerDetail({ serverId }: { serverId: string }) {
           <NotificationLimitCard serverName={serverData?.name} slots={slots} />
         </div>
         <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <AddNotificationForm />
-        </div>
-        <div className="relative container mx-auto px-4 sm:px-6 lg:px-8 pb-6">
-          <NotificationManager key={serverId} />
+          <NotificationManager key={serverId} slots={slots} />
         </div>
       </ServerBotGuard>
     </ServerProvider>
