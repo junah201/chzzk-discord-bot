@@ -21,6 +21,24 @@ JSON_HEADERS = {
 }
 
 
+REDACTED = "[REDACTED]"
+SENSITIVE_HEADERS = {"authorization", "cookie"}
+
+
+def redact_event(event: dict, log_body: bool = True) -> dict:
+    """로그에 남길 이벤트에서 로그인 토큰을 가립니다. log_body가 False이면 본문도 가립니다."""
+    redacted = dict(event)
+    for key in ("headers", "multiValueHeaders"):
+        if redacted.get(key):
+            redacted[key] = {
+                name: REDACTED if name.lower() in SENSITIVE_HEADERS else value
+                for name, value in redacted[key].items()
+            }
+    if not log_body and redacted.get("body"):
+        redacted["body"] = REDACTED
+    return redacted
+
+
 def require_token(event: dict) -> str:
     token = get_token(event)
     if token is None:
@@ -65,13 +83,17 @@ def with_json_headers(res: dict | None) -> dict:
     return {**res, "headers": {**res.get("headers", {}), **JSON_HEADERS}}
 
 
-def middleware(require_guild_admin: bool = False, verify_token_app: bool = False):
+def middleware(
+    require_guild_admin: bool = False,
+    verify_token_app: bool = False,
+    log_body: bool = True,
+):
     if verify_token_app and not require_guild_admin:
         raise ValueError("verify_token_app requires require_guild_admin=True")
 
     def outer(func):
         def inner(event, context):
-            logger.info(json.dumps(event))
+            logger.info(json.dumps(redact_event(event, log_body)))
 
             try:
                 if require_guild_admin:

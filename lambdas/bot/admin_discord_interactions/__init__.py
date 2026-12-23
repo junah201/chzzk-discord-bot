@@ -6,13 +6,9 @@ from datetime import UTC, datetime
 
 from bot.admin_discord_interactions import service
 from bot.admin_discord_interactions.guides import find_guide
-from bot.admin_discord_interactions.purchase import (
-    DEFAULT_MAX_LIMIT,
-    MONTHLY_SUB,
-    SLOT_PRODUCTS,
-    build_purchase,
-    order_sk,
-)
+from bot.admin_discord_interactions.lookup import lookup_names
+from bot.admin_discord_interactions.payments import handle_payment_button
+from bot.admin_discord_interactions.purchase import build_purchase, order_sk
 from bot.admin_discord_interactions.sync_slots import fixed_message, in_sync_message
 from bot.admin_discord_interactions.ui import (
     ADD_SUBSCRIPTION_MODAL,
@@ -31,6 +27,8 @@ from shared.notification_dispatcher import (
     is_guild_subscription_active,
     query_guild_items,
 )
+from shared.payment_request import parse_custom_id
+from shared.products import DEFAULT_MAX_LIMIT, MONTHLY_SUB, SLOT_PRODUCTS
 from shared.slots import count_slot_usage
 from shared.utils import build_response
 
@@ -41,17 +39,14 @@ logger = logging.getLogger()
 logger.setLevel(logging.INFO)
 
 
-@middleware()
+# 신청 메시지와 모달 입력에 입금자명(실명)이 있으므로 본문을 로그에 남기지 않는다.
+@middleware(log_body=False)
 def handler(event, _context):
     raw_body = event["body"]
     if not verify_signature(ADMIN_DISCORD_PUBLIC_KEY, event["headers"], raw_body):
         return INVALID_SIGNATURE_RESPONSE
 
     body = json.loads(raw_body)
-    logger.info(
-        json.dumps({"type": "ADMIN_REQUEST_BODY", "body": raw_body}, ensure_ascii=False)
-    )
-
     if body.get("type") == TYPE.PING:
         return build_response(200, data=PONG)
 
@@ -77,7 +72,11 @@ def _dispatch(body: dict) -> dict:
     data = body.get("data", {})
     logger.info(
         json.dumps(
-            {"type": "ADMIN_INTERACTION_TYPE", "interaction_type": interaction_type},
+            {
+                "type": "ADMIN_INTERACTION_TYPE",
+                "interaction_type": interaction_type,
+                "custom_id": data.get("custom_id"),
+            },
             ensure_ascii=False,
         )
     )
@@ -103,6 +102,11 @@ def _dispatch(body: dict) -> dict:
         if submit is not None:
             return submit(parse_modal_values(data.get("components", [])))
 
+    if interaction_type == TYPE.MESSAGE_COMPONENT:
+        button = parse_custom_id(data.get("custom_id"))
+        if button is not None:
+            return handle_payment_button(*button, now=datetime.now(UTC))
+
     return reply("알 수 없는 요청입니다.", ephemeral=True)
 
 
@@ -126,6 +130,7 @@ def add_subscription(values: dict[str, str]) -> dict:
                 ephemeral=True,
             )
 
+        names = lookup_names(guild_id, buyer_id)
         now = datetime.now(UTC)
         purchase = build_purchase(
             guild_id=guild_id,
@@ -139,6 +144,11 @@ def add_subscription(values: dict[str, str]) -> dict:
                 if product_type == MONTHLY_SUB
                 else None
             ),
+            details={
+                **names,
+                "depositor_name": (values.get("depositor_name_input") or "").strip(),
+                "source": "MANUAL",
+            },
         )
         if purchase is None:
             return reply(f"❌ 알 수 없는 상품입니다: `{product_type}`", ephemeral=True)

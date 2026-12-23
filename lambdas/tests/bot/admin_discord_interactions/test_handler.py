@@ -287,6 +287,7 @@ class TestSlotPurchase:
             "amount": amount,
             "payment_status": "SUCCESS",
             "purchased_at": FIXED_NOW.isoformat(),
+            "source": "MANUAL",
             "slot_info": {
                 "previous_slot": 7,
                 "added_slot": added,
@@ -403,6 +404,8 @@ class TestMonthlySubscription:
         assert order["amount"] == 2000
         assert order["payment_status"] == "SUCCESS"
         assert order["slot_info"] == {"previous_slot": 15, "final_slot": 250}
+        assert order["period_start"] == sub["purchased_at"]
+        assert order["period_end"] == sub["expires_at"]
 
         # 만료일은 KST로 보여준다. (UTC 15시 = 다음 날 KST 0시)
         assert "구독 만료일: `2026-03-01 00:00:00 KST`" in content(body)

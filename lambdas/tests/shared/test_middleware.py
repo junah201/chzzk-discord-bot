@@ -364,3 +364,30 @@ class TestTokenAppCheck:
     def test_requires_guild_admin_check(self):
         with pytest.raises(ValueError):
             middleware(verify_token_app=True)
+
+
+class TestRedaction:
+    def logged(self, mocker, logger, handler, event, **options):
+        info = mocker.patch.object(logger, "info")
+        middleware(**options)(handler)(event, None)
+        return json.loads(info.call_args_list[0].args[0])
+
+    def test_login_token_is_not_logged(self, mocker, logger, handler):
+        event = {
+            "headers": {"authorization": "Bearer secret", "Accept": "*/*"},
+            "multiValueHeaders": {"Authorization": ["Bearer secret"]},
+            "body": "{}",
+        }
+
+        logged = self.logged(mocker, logger, handler, event)
+
+        assert logged["headers"] == {"authorization": "[REDACTED]", "Accept": "*/*"}
+        assert logged["multiValueHeaders"] == {"Authorization": "[REDACTED]"}
+        assert logged["body"] == "{}"
+        # 핸들러에는 원래 값이 전달되어야 한다.
+        assert handler.call_args.args[0]["headers"]["authorization"] == "Bearer secret"
+
+    def test_body_is_hidden_when_disabled(self, mocker, logger, handler):
+        logged = self.logged(mocker, logger, handler, {"body": "x"}, log_body=False)
+
+        assert logged["body"] == "[REDACTED]"

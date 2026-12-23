@@ -30,6 +30,7 @@ provider:
     DISCORD_WEEKLY_REPORT_ERROR_CHANNEL_ID: "1564687374619901952"
     DISCORD_SUBSCRIPTION_EXPIRY_REPORT_CHANNEL_ID: "1567942386867376148"
     DISCORD_SUBSCRIPTION_EXPIRY_ERROR_CHANNEL_ID: "1567942306412232734"
+    DISCORD_PAYMENT_REQUEST_CHANNEL_ID: "1561774266809061487"
     ADMIN_DISCORD_PUBLIC_KEY: ${env:ADMIN_DISCORD_PUBLIC_KEY}
     ADMIN_DISCORD_USER_ID: ${env:ADMIN_DISCORD_USER_ID}
     ADMIN_DISCORD_TOKEN: ${env:ADMIN_DISCORD_TOKEN}
@@ -170,6 +171,32 @@ functions:
     events:
       - http:
           path: discord/{guild_id}/channels
+          method: get
+          cors: true
+
+  create_payment_request:
+    handler: lambdas/api/payments/create_payment_request.handler
+    name: create_payment_request
+    description: 계좌이체 결제 신청을 저장하고 관리자 채널에 승인 요청을 보냅니다.
+    # 디스코드 API를 여러 번 호출하므로, 신청만 저장되고 관리자에게 전달되지 않는 일이 없게 넉넉히 둔다.
+    timeout: 28
+    tags:
+      type: api
+    events:
+      - http:
+          path: discord/{guild_id}/payment-requests
+          method: post
+          cors: true
+
+  list_guild_orders:
+    handler: lambdas/api/payments/list_guild_orders.handler
+    name: list_guild_orders
+    description: 디스코드 서버의 구매 내역을 가져옵니다.
+    tags:
+      type: api
+    events:
+      - http:
+          path: discord/{guild_id}/orders
           method: get
           cors: true
 

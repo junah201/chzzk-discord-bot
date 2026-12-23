@@ -1,7 +1,9 @@
 from shared import COMPONENT_TYPE, INTERACTION_CALLBACK_TYPE, TEXT_INPUT_STYLE
 
 
-def _text_input(label: str, custom_id: str, placeholder: str) -> dict:
+def _text_input(
+    label: str, custom_id: str, placeholder: str, required: bool = True
+) -> dict:
     return {
         "type": COMPONENT_TYPE.LABEL,
         "label": label,
@@ -10,7 +12,7 @@ def _text_input(label: str, custom_id: str, placeholder: str) -> dict:
             "custom_id": custom_id,
             "style": TEXT_INPUT_STYLE.SHORT,
             "placeholder": placeholder,
-            "required": True,
+            "required": required,
         },
     }
 
@@ -56,6 +58,9 @@ ADD_SUBSCRIPTION_MODAL = _modal(
                 ],
             },
         },
+        _text_input(
+            "입금자명 (선택)", "depositor_name_input", "홍길동", required=False
+        ),
     ],
 )
 

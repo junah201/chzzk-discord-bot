@@ -26,6 +26,7 @@ from shared.discord.utils import (
 )
 from shared.exceptions import (
     BadRequestError,
+    BaseException,
     DiscordApiUnavailableError,
     RateLimitError,
     UnauthorizedError,
@@ -734,3 +735,41 @@ class TestVerifyTokenApplication:
             verify_token_application(TOKEN)
 
         assert logged(log_error)["type"] == "DISCORD_OAUTH2_ME_REQUEST_ERROR"
+
+
+class TestLookups:
+    CASES = (
+        ("get_current_user", "Bearer t", "/users/@me", "Bearer t"),
+        ("get_bot_guild", "1", "/guilds/1", "Bot test-discord-token"),
+        ("get_user", "1", "/users/1", "Bot test-discord-token"),
+    )
+
+    @pytest.mark.parametrize(("name", "arg", "path", "auth"), CASES)
+    def test_returns_json(self, mock_requests, name, arg, path, auth):
+        mock_requests.get(f"{DISCORD_API_BASE_URL}{path}", json={"id": "1"})
+
+        assert getattr(discord_utils, name)(arg) == {"id": "1"}
+        assert mock_requests.calls[0].request.headers["Authorization"] == auth
+
+    @pytest.mark.parametrize(
+        ("name", "arg", "path", "status", "code"),
+        [
+            ("get_current_user", "Bearer t", "/users/@me", 401, 401),
+            ("get_current_user", "Bearer t", "/users/@me", 500, 502),
+            ("get_bot_guild", "1", "/guilds/1", 404, 404),
+            ("get_bot_guild", "1", "/guilds/1", 500, 502),
+            ("get_user", "1", "/users/1", 500, 502),
+            ("get_user", "1", "/users/1", 429, 429),
+        ],
+    )
+    def test_errors(self, mock_requests, name, arg, path, status, code):
+        mock_requests.get(f"{DISCORD_API_BASE_URL}{path}", status=status, json={})
+
+        with pytest.raises(BaseException) as error:
+            getattr(discord_utils, name)(arg)
+        assert error.value.status_code == code
+
+    def test_missing_user_is_none(self, mock_requests):
+        mock_requests.get(f"{DISCORD_API_BASE_URL}/users/1", status=404)
+
+        assert discord_utils.get_user("1") is None

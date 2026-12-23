@@ -1,6 +1,7 @@
 import json
 import logging
 import os
+from datetime import UTC, datetime
 
 import boto3
 import requests
@@ -15,6 +16,7 @@ from shared.exceptions import (
     DiscordApiUnavailableError,
     ServerNotFoundError,
 )
+from shared.payment_request import PAYMENT_REQUEST_SK, is_visible
 from shared.utils import build_response, pick
 from urllib3.util import Timeout
 from urllib3.util.retry import Retry
@@ -108,4 +110,35 @@ def handler(event, _context):
     guild_data["current_count"] = current_count
     guild_data["max_limit"] = max_limit
 
+    now = datetime.now(UTC)
+    guild_data["subscription_expires_at"] = get_subscription_expires_at(guild_id, now)
+    guild_data["payment_request"] = get_payment_request(guild_id, now)
+
     return build_response(200, data=guild_data)
+
+
+def get_subscription_expires_at(guild_id: str, now: datetime) -> str | None:
+    subscription = _get_item(guild_id, "SUB#CURRENT")
+    if not subscription or subscription.get("status") != "ACTIVE":
+        return None
+    expires_at = subscription.get("expires_at")
+    if not expires_at or datetime.fromisoformat(expires_at) <= now:
+        return None
+    return expires_at
+
+
+def get_payment_request(guild_id: str, now: datetime) -> dict | None:
+    request = _get_item(guild_id, PAYMENT_REQUEST_SK)
+    if not request or not is_visible(request, now):
+        return None
+    return {
+        **pick(
+            request,
+            {"request_id", "product_type", "status", "requested_at", "processed_at"},
+        ),
+        "amount": int(request["amount"]),
+    }
+
+
+def _get_item(guild_id: str, sk: str) -> dict | None:
+    return table.get_item(Key={"PK": f"GUILD#{guild_id}", "SK": sk}).get("Item")

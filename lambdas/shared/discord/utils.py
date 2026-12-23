@@ -11,6 +11,7 @@ import requests
 from shared.exceptions import (
     BadRequestError,
     BaseException,
+    BotNotJoinedError,
     DiscordApiUnavailableError,
     RateLimitError,
     UnauthorizedError,
@@ -372,3 +373,58 @@ def verify_token_application(token: str) -> None:
             )
         )
         raise UnauthorizedError()
+
+
+def _get_json(path: str, authorization: str, timeout) -> requests.Response:
+    try:
+        res = session.get(
+            f"{DISCORD_API_BASE_URL}{path}",
+            headers={"Authorization": authorization},
+            timeout=timeout,
+        )
+    except requests.RequestException as e:
+        logger.error(
+            json.dumps(
+                {"type": "DISCORD_GET_REQUEST_ERROR", "path": path, "error": str(e)}
+            )
+        )
+        raise DiscordApiUnavailableError() from e
+    if res.status_code == 429:
+        try:
+            retry_after = float(res.json()["retry_after"])
+        except Exception:
+            retry_after = 0
+        raise RateLimitError(retry_after=retry_after)
+    return res
+
+
+def get_current_user(token: str) -> dict:
+    """유저 토큰(`Bearer ...`)의 주인을 조회합니다."""
+    res = _get_json("/users/@me", token, DISCORD_API_TIMEOUT_SEC)
+    if res.status_code in (401, 403):
+        raise UnauthorizedError(
+            "디스코드 로그인이 만료되었습니다. 다시 로그인해 주세요."
+        )
+    if res.status_code != 200:
+        raise DiscordApiUnavailableError()
+    return res.json()
+
+
+def get_bot_guild(guild_id: str, timeout=DISCORD_API_TIMEOUT_SEC) -> dict:
+    """치직 봇이 들어가 있는 서버를 조회합니다."""
+    res = _get_json(f"/guilds/{guild_id}", f"Bot {DISCORD_TOKEN}", timeout)
+    if res.status_code in (403, 404):
+        raise BotNotJoinedError()
+    if res.status_code != 200:
+        raise DiscordApiUnavailableError()
+    return res.json()
+
+
+def get_user(user_id: str, timeout=DISCORD_API_TIMEOUT_SEC) -> dict | None:
+    """유저를 조회합니다. 없는 유저면 None을 반환합니다."""
+    res = _get_json(f"/users/{user_id}", f"Bot {DISCORD_TOKEN}", timeout)
+    if res.status_code == 404:
+        return None
+    if res.status_code != 200:
+        raise DiscordApiUnavailableError()
+    return res.json()

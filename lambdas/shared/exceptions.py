@@ -143,6 +143,33 @@ class SendTestNotificationError(BaseException):
         )
 
 
+class PaymentRequestPendingError(BaseException):
+    def __init__(self):
+        super().__init__(
+            409,
+            "PAYMENT_REQUEST_PENDING",
+            "이미 입금을 확인하고 있는 신청이 있습니다. 확인이 끝난 뒤 다시 신청해 주세요.",
+        )
+
+
+class SlotPurchaseUnavailableError(BaseException):
+    def __init__(self):
+        super().__init__(
+            409,
+            "SLOT_PURCHASE_UNAVAILABLE",
+            "구독 중인 서버는 슬롯을 따로 구매할 수 없습니다.",
+        )
+
+
+class PaymentRequestSendError(BaseException):
+    def __init__(self):
+        super().__init__(
+            502,
+            "PAYMENT_REQUEST_SEND_FAILED",
+            "결제 신청을 전달하지 못했습니다. 잠시 후 다시 신청해 주세요.",
+        )
+
+
 class RateLimitError(BaseException):
     def __init__(self, retry_after=0):
         self.retry_after = retry_after

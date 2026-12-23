@@ -2,19 +2,19 @@ from dataclasses import dataclass
 from datetime import datetime
 
 from dateutil.relativedelta import relativedelta
+from shared.products import (
+    MONTHLY_SUB,
+    MONTHLY_SUB_AMOUNT,
+    SLOT_PRODUCTS,
+    SUBSCRIPTION_MAX_LIMIT,
+)
 from shared.utils import to_kst_string
-
-# 상품 코드: (추가 슬롯 수, 가격)
-SLOT_PRODUCTS = {"SLOT_5": (5, 3000), "SLOT_10": (10, 5000)}
-MONTHLY_SUB = "MONTHLY_SUB_2000"
-MONTHLY_SUB_AMOUNT = 2000
-SUBSCRIPTION_MAX_LIMIT = 250
-DEFAULT_MAX_LIMIT = 5
 
 
 @dataclass(frozen=True)
 class Purchase:
     order_item: dict
+    old_max_limit: int
     new_max_limit: int
     message: str
     subscription_item: dict | None = None
@@ -33,16 +33,18 @@ def build_purchase(
     now: datetime,
     sk: str,
     current_subscription: dict | None = None,
+    details: dict[str, str | None] | None = None,
 ) -> Purchase | None:
     """상품 구매로 저장할 아이템과 결과 메시지를 만듭니다. 모르는 상품이면 None을 반환합니다.
     current_subscription은 Table 리소스로 읽은 SUB#CURRENT 아이템입니다.
+    details는 주문에 함께 남길 문자열 필드이며, 값이 없는 필드는 저장하지 않습니다.
     """
     if product_type in SLOT_PRODUCTS:
-        return _build_slot_purchase(
+        purchase = _build_slot_purchase(
             guild_id, buyer_id, product_type, old_max_limit, now, sk
         )
-    if product_type == MONTHLY_SUB:
-        return _build_monthly_subscription(
+    elif product_type == MONTHLY_SUB:
+        purchase = _build_monthly_subscription(
             guild_id,
             buyer_id,
             old_max_limit,
@@ -50,7 +52,12 @@ def build_purchase(
             sk,
             renewal_base(now, current_subscription),
         )
-    return None
+    else:
+        return None
+    purchase.order_item.update(
+        {key: {"S": value} for key, value in (details or {}).items() if value}
+    )
+    return purchase
 
 
 def renewal_base(now: datetime, current_subscription: dict | None) -> datetime:
@@ -103,7 +110,12 @@ def _build_slot_purchase(guild_id, buyer_id, product_type, old_max_limit, now, s
         f"- 상품: `₩{amount:,} 단일 구매 (+{added_slots}개)`\n"
         f"- 슬롯 변경: 기존 **{old_max_limit}개**에서 **{new_max_limit}개**로 늘어났습니다."
     )
-    return Purchase(order_item=order_item, new_max_limit=new_max_limit, message=message)
+    return Purchase(
+        order_item=order_item,
+        old_max_limit=old_max_limit,
+        new_max_limit=new_max_limit,
+        message=message,
+    )
 
 
 def _build_monthly_subscription(guild_id, buyer_id, old_max_limit, now, sk, base):
@@ -118,6 +130,8 @@ def _build_monthly_subscription(guild_id, buyer_id, old_max_limit, now, sk, base
         sk,
         {"previous_slot": old_max_limit, "final_slot": SUBSCRIPTION_MAX_LIMIT},
     )
+    order_item["period_start"] = {"S": base.isoformat()}
+    order_item["period_end"] = {"S": expires_at.isoformat()}
     subscription_item = {
         "PK": {"S": f"GUILD#{guild_id}"},
         "SK": {"S": "SUB#CURRENT"},
@@ -141,6 +155,7 @@ def _build_monthly_subscription(guild_id, buyer_id, old_max_limit, now, sk, base
     )
     return Purchase(
         order_item=order_item,
+        old_max_limit=old_max_limit,
         new_max_limit=SUBSCRIPTION_MAX_LIMIT,
         message=message,
         subscription_item=subscription_item,
