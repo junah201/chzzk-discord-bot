@@ -4,6 +4,26 @@ from shared.discord.bot import reply
 SITE_URL = "https://chzzk.junah.dev"
 EMBED_COLOR = 0x02E895
 
+SERVER_ID_PC_IMAGE = {"url": f"{SITE_URL}/guides/server-id-pc.png"}
+SERVER_ID_MOBILE_EMBED = {
+    "description": "**모바일 화면**",
+    "color": EMBED_COLOR,
+    "image": {"url": f"{SITE_URL}/guides/server-id-mobile.png"},
+}
+DASHBOARD_BUTTON = [
+    {
+        "type": COMPONENT_TYPE.ACTION_ROW,
+        "components": [
+            {
+                "type": COMPONENT_TYPE.BUTTON,
+                "style": BUTTON_STYLE.LINK,
+                "label": "대시보드 열기",
+                "url": f"{SITE_URL}/dashboard/",
+            }
+        ],
+    }
+]
+
 SERVER_ID_GUIDE = reply(
     embeds=[
         {
@@ -16,27 +36,11 @@ SERVER_ID_GUIDE = reply(
                 "**PC 화면**"
             ),
             "color": EMBED_COLOR,
-            "image": {"url": f"{SITE_URL}/guides/server-id-pc.png"},
+            "image": SERVER_ID_PC_IMAGE,
         },
-        {
-            "description": "**모바일 화면**",
-            "color": EMBED_COLOR,
-            "image": {"url": f"{SITE_URL}/guides/server-id-mobile.png"},
-        },
+        SERVER_ID_MOBILE_EMBED,
     ],
-    components=[
-        {
-            "type": COMPONENT_TYPE.ACTION_ROW,
-            "components": [
-                {
-                    "type": COMPONENT_TYPE.BUTTON,
-                    "style": BUTTON_STYLE.LINK,
-                    "label": "대시보드 열기",
-                    "url": f"{SITE_URL}/dashboard/",
-                }
-            ],
-        }
-    ],
+    components=DASHBOARD_BUTTON,
 )
 
 NOTIFICATION_DELAY_GUIDE = reply(
@@ -51,10 +55,29 @@ NOTIFICATION_DELAY_GUIDE = reply(
     "- 방송을 시작한 시각과 알림이 온 시각"
 )
 
+PAYMENT_INFO_GUIDE = reply(
+    "입금해 주셔서 감사합니다. 아래 두 가지를 이 채널에 남겨 주시면, "
+    "입금을 확인한 뒤 요금제를 적용해 드리겠습니다.\n\n"
+    "- **입금자명**\n"
+    "- **요금제를 적용할 서버의 ID**\n\n"
+    "**서버 ID 복사 방법**\n"
+    "치직 대시보드에서 서버를 선택하고, 서버 이름 아래의 **ID 버튼**을 눌러 주세요.",
+    embeds=[
+        {
+            "description": "**PC 화면**",
+            "color": EMBED_COLOR,
+            "image": SERVER_ID_PC_IMAGE,
+        },
+        SERVER_ID_MOBILE_EMBED,
+    ],
+    components=DASHBOARD_BUTTON,
+)
+
 # 키는 디스코드에 등록한 /가이드 명령어의 `주제` 선택지 value와 같아야 한다.
 GUIDES = {
     "server_id": SERVER_ID_GUIDE,
     "notification_delay": NOTIFICATION_DELAY_GUIDE,
+    "payment_info": PAYMENT_INFO_GUIDE,
 }
 
 

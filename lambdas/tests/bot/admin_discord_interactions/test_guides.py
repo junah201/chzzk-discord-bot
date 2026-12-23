@@ -1,6 +1,7 @@
 import pytest
 from bot.admin_discord_interactions.guides import (
     NOTIFICATION_DELAY_GUIDE,
+    PAYMENT_INFO_GUIDE,
     SERVER_ID_GUIDE,
     find_guide,
 )
@@ -11,6 +12,7 @@ from bot.admin_discord_interactions.guides import (
     [
         ("server_id", SERVER_ID_GUIDE),
         ("notification_delay", NOTIFICATION_DELAY_GUIDE),
+        ("payment_info", PAYMENT_INFO_GUIDE),
     ],
 )
 def test_find_guide_returns_selected_topic(topic, guide):
@@ -31,8 +33,9 @@ def test_find_guide_returns_none_without_known_topic(options):
     assert find_guide(options) is None
 
 
-def test_server_id_guide_shows_pc_then_mobile_publicly():
-    data = SERVER_ID_GUIDE["data"]
+@pytest.mark.parametrize("guide", [SERVER_ID_GUIDE, PAYMENT_INFO_GUIDE])
+def test_server_id_images_show_pc_then_mobile_publicly(guide):
+    data = guide["data"]
 
     assert "flags" not in data
     assert [e["image"]["url"] for e in data["embeds"]] == [
@@ -48,3 +51,10 @@ def test_notification_delay_guide_is_public_plain_message():
 
     assert set(data) == {"content"}
     assert data["content"].startswith("방송을 시작한 뒤")
+
+
+def test_payment_info_guide_asks_for_depositor_name_and_server_id():
+    content = PAYMENT_INFO_GUIDE["data"]["content"]
+
+    assert "- **입금자명**" in content
+    assert "- **요금제를 적용할 서버의 ID**" in content
