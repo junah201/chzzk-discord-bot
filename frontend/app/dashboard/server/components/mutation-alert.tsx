@@ -48,6 +48,7 @@ interface MutationAlertProps {
   errorTitle?: string;
   successMessage?: string;
   onClose?: () => void;
+  action?: React.ReactNode;
   className?: string;
 }
 
@@ -57,6 +58,7 @@ export default function MutationAlert({
   errorTitle = "요청을 처리하지 못했습니다",
   successMessage,
   onClose,
+  action,
   className,
 }: MutationAlertProps) {
   if (error) {
@@ -66,7 +68,12 @@ export default function MutationAlert({
         <AlertTitle>{errorTitle}</AlertTitle>
         <AlertDescription className="whitespace-pre-line">
           {getErrorMessage(error)}
-          {help && <ErrorHelpLink help={help} />}
+          {(help || action) && (
+            <div className="flex flex-wrap items-center gap-x-4">
+              {help && <ErrorHelpLink help={help} />}
+              {action}
+            </div>
+          )}
         </AlertDescription>
       </Alert>
     );

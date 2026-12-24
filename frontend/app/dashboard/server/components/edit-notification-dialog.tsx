@@ -14,6 +14,7 @@ import {
 } from "@/components/ui/dialog";
 import { Button } from "@/components/ui/button";
 import { useNotificationActions } from "@/hooks/use-notifications";
+import { getErrorCode } from "@/lib/api-error";
 import { toHexEmbedColor } from "@/lib/discord";
 import { Notification } from "@/types/api";
 import { NotificationSettingsFields } from "./notification-form";
@@ -51,9 +52,16 @@ export default function EditNotificationDialog({
     disable_notification: notification.disable_notification || false,
   });
 
-  const { control, handleSubmit, reset } = useForm({
+  const { control, handleSubmit, reset, setValue } = useForm({
     defaultValues: getDefaultValues(),
   });
+
+  const clearSubscriberSettings = () => {
+    setValue("webhook_url", "");
+    setValue("embed_color", "");
+    setValue("auto_crosspost", false);
+    update.reset();
+  };
 
   // 열 때마다 저장된 설정으로 되돌려, 취소한 입력이 남지 않게 함
   const handleOpenChange = (nextOpen: boolean) => {
@@ -117,6 +125,19 @@ export default function EditNotificationDialog({
             error={update.error}
             errorTitle="알림 설정을 저장하지 못했습니다"
             onClose={update.reset}
+            action={
+              getErrorCode(update.error) === "SUBSCRIPTION_REQUIRED" && (
+                <Button
+                  type="button"
+                  size="sm"
+                  variant="outline"
+                  className="mt-2 h-8"
+                  onClick={clearSubscriberSettings}
+                >
+                  해당 항목 비우기
+                </Button>
+              )
+            }
           />
 
           <div className="flex justify-end gap-2">
