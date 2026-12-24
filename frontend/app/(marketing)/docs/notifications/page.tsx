@@ -67,7 +67,8 @@ export default function NotificationsPage() {
         </PolicyCallout>
         <li>
           알림 목록에 새 알림이 생기면 <strong>테스트 알림 보내기</strong>를
-          누릅니다. 알림이 많다면 검색창에 채널 이름이나 ID를 입력해 찾을 수
+          누릅니다. 모바일에서는 알림 오른쪽의 <strong>⋯</strong> 메뉴에
+          있습니다. 알림이 많다면 검색창에 채널 이름이나 ID를 입력해 찾을 수
           있습니다.
         </li>
         <li>

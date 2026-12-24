@@ -32,6 +32,7 @@ import { useNotificationActions } from "@/hooks/use-notifications";
 import AddNotificationDialog from "./add-notification-dialog";
 import DeleteNotificationDialog from "./delete-notification-dialog";
 import EditNotificationDialog from "./edit-notification-dialog";
+import NotificationActionsMenu from "./notification-actions-menu";
 import { ExternalLink, Loader2, Pause, Plus, Search, Send } from "lucide-react";
 import CopyButton from "@/components/copy-button";
 import { Avatar, AvatarImage, AvatarFallback } from "@/components/ui/avatar";
@@ -256,7 +257,7 @@ function NotificationTable({
 }) {
   return (
     <PolicyTable className="min-w-full text-left">
-      <PolicyThead className="bg-muted/50 border-b border-border">
+      <PolicyThead className="hidden md:table-header-group bg-muted/50 border-b border-border">
         <PolicyTh className="whitespace-nowrap pl-6">채널</PolicyTh>
         <PolicyTh className="whitespace-nowrap">상태</PolicyTh>
         <PolicyTh className="w-40">테스트 알림</PolicyTh>
@@ -285,7 +286,7 @@ function ChzzkIdCopyButton({ chzzkId }: { chzzkId: string }) {
     <CopyButton
       value={chzzkId}
       label="치지직 채널 ID 복사"
-      className="gap-1 whitespace-nowrap text-xs font-mono"
+      className="shrink-0 gap-1 whitespace-nowrap text-xs font-mono"
       iconClassName="w-3 h-3"
     >
       {shortenedId}
@@ -295,15 +296,22 @@ function ChzzkIdCopyButton({ chzzkId }: { chzzkId: string }) {
 
 function NotificationStatus({
   notification: n,
+  className,
 }: {
   notification: Notification;
+  className?: string;
 }) {
   const isSuccess = n.last_noti_status === "SUCCESS";
   const isAutoDisabled =
     n.disable_notification && n.disabled_reason === "AUTO_FAIL";
 
   return (
-    <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground">
+    <div
+      className={cn(
+        "flex flex-wrap items-center gap-x-2 gap-y-1 text-sm text-muted-foreground md:flex-col md:items-start",
+        className,
+      )}
+    >
       {n.disable_notification && (
         <span className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-2 py-0.5 font-medium text-foreground">
           <Pause className="size-3.5 fill-current" />
@@ -311,7 +319,7 @@ function NotificationStatus({
         </span>
       )}
       {isAutoDisabled && (
-        <span className="text-xs">
+        <span className="order-last basis-full text-xs md:order-none md:max-w-34 md:basis-auto md:break-keep md:whitespace-normal">
           채널 권한을 확인한 뒤 알림을 다시 켜 주세요.
         </span>
       )}
@@ -370,52 +378,65 @@ function NotificationRow({
 
   return (
     <PolicyTr className="group hover:bg-muted/40 transition-colors">
-      <PolicyTd className="pl-6 py-4 flex items-center gap-2 whitespace-nowrap">
-        <Avatar className="w-10 h-10 border border-border transition-colors">
-          <AvatarImage
-            src={getChzzkChannelImageUrl(n.chzzk_image_url)}
-            alt={n.chzzk_name || n.chzzk_id}
-          />
-          <AvatarFallback className="bg-primary/20 text-primary text-lg font-semibold">
-            {(n.chzzk_name || n.chzzk_id).slice(0, 2)}
-          </AvatarFallback>
-        </Avatar>
-        <div className="flex flex-col">
-          <div className="flex items-baseline gap-2">
+      <PolicyTd className="w-full max-w-0 py-4 pr-0 md:w-auto md:max-w-none md:pl-6 md:pr-4 md:whitespace-nowrap">
+        <div className="flex items-start gap-2 md:items-center">
+          <Avatar className="w-10 h-10 border border-border transition-colors">
+            <AvatarImage
+              src={getChzzkChannelImageUrl(n.chzzk_image_url)}
+              alt={n.chzzk_name || n.chzzk_id}
+            />
+            <AvatarFallback className="bg-primary/20 text-primary text-lg font-semibold">
+              {(n.chzzk_name || n.chzzk_id).slice(0, 2)}
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex min-w-0 flex-col">
+            <div className="flex items-baseline gap-2">
+              <a
+                href={getChzzkChannelUrl(n.chzzk_id)}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="group/link flex min-w-0 items-center gap-1.5 font-medium text-foreground hover:text-primary transition-colors"
+              >
+                <span
+                  className="truncate md:max-w-28 xl:max-w-40"
+                  title={n.chzzk_name}
+                >
+                  {n.chzzk_name || "치지직 채널"}
+                </span>
+                <ExternalLink className="hidden md:block w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 group-focus-visible/link:opacity-50 transition-opacity" />
+              </a>
+              <ChzzkIdCopyButton chzzkId={n.chzzk_id} />
+            </div>
             <a
-              href={getChzzkChannelUrl(n.chzzk_id)}
+              href={getDiscordChannelUrl(n.guild_id, n.channel_id)}
               target="_blank"
               rel="noopener noreferrer"
-              className="group/link flex items-center gap-1.5 font-medium text-foreground hover:text-primary transition-colors"
+              title={n.channel_name}
+              className="w-fit max-w-full truncate text-sm md:max-w-60 text-(--blurple) hover:underline"
+              style={{ "--blurple": DISCORD_COLORS.blurple } as CSSProperties}
             >
-              <span
-                className="max-w-24 truncate md:max-w-40"
-                title={n.chzzk_name}
-              >
-                {n.chzzk_name || "치지직 채널"}
-              </span>
-              <ExternalLink className="hidden md:block w-3 h-3 shrink-0 opacity-0 group-hover:opacity-50 group-focus-visible/link:opacity-50 transition-opacity" />
+              # {n.channel_name || "채널로 이동"}
             </a>
-            <ChzzkIdCopyButton chzzkId={n.chzzk_id} />
+            <NotificationStatus notification={n} className="mt-1.5 md:hidden" />
           </div>
-          <a
-            href={getDiscordChannelUrl(n.guild_id, n.channel_id)}
-            target="_blank"
-            rel="noopener noreferrer"
-            title={n.channel_name}
-            className="w-fit max-w-60 truncate text-sm text-(--blurple) hover:underline"
-            style={{ "--blurple": DISCORD_COLORS.blurple } as CSSProperties}
-          >
-            # {n.channel_name || "채널로 이동"}
-          </a>
         </div>
       </PolicyTd>
 
-      <PolicyTd className="whitespace-nowrap">
+      <PolicyTd className="align-top md:hidden">
+        <NotificationActionsMenu
+          notification={n}
+          isTesting={test.isPending}
+          isOverLimit={isOverLimit}
+          onTest={handleTest}
+          onFeedback={onFeedback}
+        />
+      </PolicyTd>
+
+      <PolicyTd className="hidden whitespace-nowrap md:table-cell">
         <NotificationStatus notification={n} />
       </PolicyTd>
 
-      <PolicyTd>
+      <PolicyTd className="hidden md:table-cell">
         <Button
           size="sm"
           variant="secondary"
@@ -431,7 +452,7 @@ function NotificationRow({
         </Button>
       </PolicyTd>
 
-      <PolicyTd>
+      <PolicyTd className="hidden md:table-cell">
         <EditNotificationDialog
           notification={n}
           disabled={isOverLimit}
@@ -439,7 +460,7 @@ function NotificationRow({
         />
       </PolicyTd>
 
-      <PolicyTd>
+      <PolicyTd className="hidden md:table-cell">
         <DeleteNotificationDialog notification={n} onFeedback={onFeedback} />
       </PolicyTd>
     </PolicyTr>

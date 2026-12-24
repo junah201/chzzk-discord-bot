@@ -24,13 +24,21 @@ import MutationAlert, {
 interface DeleteNotificationDialogProps {
   notification: Notification;
   onFeedback?: (feedback: Feedback) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export default function DeleteNotificationDialog({
   notification,
   onFeedback,
+  open: controlledOpen,
+  onOpenChange,
+  onCloseAutoFocus,
 }: DeleteNotificationDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const { remove } = useNotificationActions(notification.guild_id);
 
   const handleDelete = () => {
@@ -60,21 +68,23 @@ export default function DeleteNotificationDialog({
 
   return (
     <AlertDialog open={open} onOpenChange={handleOpenChange}>
-      <AlertDialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          className="h-8 gap-1.5 border-rose-500/20 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-500/30"
-        >
-          {remove.isPending ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <Trash2 className="w-3.5 h-3.5" />
-          )}
-          <span className="text-xs font-medium">삭제</span>
-        </Button>
-      </AlertDialogTrigger>
-      <AlertDialogContent>
+      {controlledOpen === undefined && (
+        <AlertDialogTrigger asChild>
+          <Button
+            size="sm"
+            variant="outline"
+            className="h-8 gap-1.5 border-rose-500/20 text-rose-400 hover:bg-rose-500/10 hover:text-rose-300 hover:border-rose-500/30"
+          >
+            {remove.isPending ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Trash2 className="w-3.5 h-3.5" />
+            )}
+            <span className="text-xs font-medium">삭제</span>
+          </Button>
+        </AlertDialogTrigger>
+      )}
+      <AlertDialogContent onCloseAutoFocus={onCloseAutoFocus}>
         <AlertDialogHeader>
           <AlertDialogTitle>이 알림을 삭제할까요?</AlertDialogTitle>
           <AlertDialogDescription>

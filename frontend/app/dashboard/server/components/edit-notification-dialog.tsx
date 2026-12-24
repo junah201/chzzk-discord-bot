@@ -28,14 +28,22 @@ interface EditNotificationDialogProps {
   notification: Notification;
   disabled?: boolean;
   onFeedback?: (feedback: Feedback) => void;
+  open?: boolean;
+  onOpenChange?: (open: boolean) => void;
+  onCloseAutoFocus?: (event: Event) => void;
 }
 
 export default function EditNotificationDialog({
   notification,
   disabled,
   onFeedback,
+  open: controlledOpen,
+  onOpenChange,
+  onCloseAutoFocus,
 }: EditNotificationDialogProps) {
-  const [open, setOpen] = useState(false);
+  const [internalOpen, setInternalOpen] = useState(false);
+  const open = controlledOpen ?? internalOpen;
+  const setOpen = onOpenChange ?? setInternalOpen;
   const { update } = useNotificationActions(notification.guild_id);
 
   const getDefaultValues = () => ({
@@ -74,22 +82,27 @@ export default function EditNotificationDialog({
 
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
-      <DialogTrigger asChild>
-        <Button
-          size="sm"
-          variant="outline"
-          disabled={disabled}
-          className="h-8 gap-1.5 hover:bg-secondary hover:text-foreground"
-        >
-          {update.isPending ? (
-            <Loader2 className="w-3.5 h-3.5 animate-spin" />
-          ) : (
-            <Edit2 className="w-3.5 h-3.5" />
-          )}
-          <span className="text-xs font-medium">수정</span>
-        </Button>
-      </DialogTrigger>
-      <DialogContent className="@container max-h-[90vh] overflow-y-auto sm:max-w-2xl lg:max-w-6xl">
+      {controlledOpen === undefined && (
+        <DialogTrigger asChild>
+          <Button
+            size="sm"
+            variant="outline"
+            disabled={disabled}
+            className="h-8 gap-1.5 hover:bg-secondary hover:text-foreground"
+          >
+            {update.isPending ? (
+              <Loader2 className="w-3.5 h-3.5 animate-spin" />
+            ) : (
+              <Edit2 className="w-3.5 h-3.5" />
+            )}
+            <span className="text-xs font-medium">수정</span>
+          </Button>
+        </DialogTrigger>
+      )}
+      <DialogContent
+        onCloseAutoFocus={onCloseAutoFocus}
+        className="@container max-h-[90vh] overflow-y-auto sm:max-w-2xl lg:max-w-6xl"
+      >
         <DialogHeader>
           <DialogTitle>알림 설정 수정</DialogTitle>
           <DialogDescription>저장된 알림 설정을 변경합니다.</DialogDescription>
