@@ -62,8 +62,8 @@ function slotCounts(data: ApiErrorData) {
 export const ERROR_MESSAGES: Record<string, ErrorCopy> = {
   CHZZK_CHANNEL_NOT_FOUND: {
     message: lines(
-      "입력한 ID로 치지직 채널을 찾지 못했습니다.",
-      "• 채널 주소(chzzk.naver.com/…) 맨 끝의 영문·숫자 ID를 입력해 주세요. 닉네임은 쓸 수 없습니다.",
+      "입력한 주소나 ID로 치지직 채널을 찾지 못했습니다.",
+      "• 채널 페이지의 주소를 다시 복사해 붙여 넣어 주세요.",
       "• 한 번도 방송하지 않은 채널은 등록할 수 없습니다.",
       "• 오래 방송하지 않은 채널은 방송을 한 번 켠 뒤 다시 등록해 주세요.",
     ),

@@ -32,14 +32,14 @@ export default function NotificationsPage() {
           엽니다.
         </li>
         <li>
-          <strong>치지직 ID</strong>를 입력하고, 알림을 받을{" "}
+          <strong>치지직 채널 주소 또는 ID</strong>를 입력하고, 알림을 받을{" "}
           <strong>디스코드 채널</strong>을 고릅니다. 오른쪽(좁은 화면에서는
           아래쪽) 미리보기에서 알림이 어떻게 보일지 바로 확인할 수 있습니다.
         </li>
-        <PolicyCallout variant="info" title="치지직 ID는 어디서 찾나요?">
+        <PolicyCallout variant="info" title="채널 주소와 ID는 어디서 찾나요?">
           <p className="mb-2">
-            치지직 채널 페이지 주소의 <strong>마지막 부분</strong>이 고유
-            ID입니다.
+            치지직 채널이나 라이브 페이지의 <strong>주소</strong>를 그대로 붙여
+            넣으세요.
           </p>
           <div className="bg-secondary p-3 rounded-md font-mono text-xs break-all border border-border">
             https://chzzk.naver.com/
@@ -49,7 +49,9 @@ export default function NotificationsPage() {
             <span className="text-primary font-bold">bb382c2c0cc9fa7c86</span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            위 예시라면 <code>bb382c2c0cc9fa7c86</code>을 복사해 붙여 넣으세요.
+            주소의 마지막 부분인 고유 ID만 입력해도 됩니다. 위 예시라면{" "}
+            <code>bb382c2c0cc9fa7c86</code>입니다. 닉네임으로는 등록할 수
+            없습니다.
           </p>
         </PolicyCallout>
       </ol>

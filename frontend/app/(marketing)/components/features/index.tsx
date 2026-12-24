@@ -138,7 +138,7 @@ function SignalFlow() {
 }
 
 function SetupSteps() {
-  const steps = ["봇 초대", "치지직 ID 입력", "알림 채널 선택"];
+  const steps = ["봇 초대", "치지직 채널 입력", "알림 채널 선택"];
 
   return (
     <ol className="flex flex-col gap-2">

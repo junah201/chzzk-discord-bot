@@ -3,6 +3,7 @@
 import { use } from "react";
 import { Input } from "@/components/input";
 import routeMap from "@/constants/route-map";
+import { parseChzzkId } from "@/lib/urls";
 
 import { discordQueries, keys } from "@/queries/discord";
 import { useQuery, useQueryClient } from "@tanstack/react-query";
@@ -44,14 +45,21 @@ export function NotificationTargetFields({ control }: NotificationFieldsProps) {
         type="text"
         control={control}
         name="chzzk_id"
-        label="치지직 ID"
-        placeholder="bb382c2c0cc9fa7c86"
-        rules={{ required: "치지직 ID를 입력해 주세요." }}
+        label="치지직 채널 주소 또는 ID"
+        placeholder="https://chzzk.naver.com/bb382c2c0cc9fa7c86"
+        rules={{
+          required: "치지직 채널 주소나 ID를 입력해 주세요.",
+          validate: (value) =>
+            Boolean(parseChzzkId(String(value))) ||
+            "닉네임이 아닌 치지직 채널 주소나 ID를 입력해 주세요.",
+        }}
         helperText={
           <>
-            치지직 ID를 찾는 방법은{" "}
-            <Link href={routeMap.DOCS.NOTIFICATIONS}>알림 등록 문서</Link>를
-            참고하세요.
+            채널이나 라이브 페이지의 주소를 붙여 넣으세요. 자세한 방법은{" "}
+            <Link href={routeMap.DOCS.NOTIFICATIONS} target="_blank">
+              알림 등록 문서
+            </Link>
+            를 참고하세요.
           </>
         }
       />
@@ -119,8 +127,10 @@ export function NotificationSettingsFields({
         helperText={
           <>
             아래 버튼으로 방송 제목 같은 변수를 넣을 수 있습니다. 멘션과 변수는{" "}
-            <Link href={routeMap.DOCS.CUSTOMIZATION}>메시지 커스텀 문서</Link>를
-            참고하세요.
+            <Link href={routeMap.DOCS.CUSTOMIZATION} target="_blank">
+              메시지 커스텀 문서
+            </Link>
+            를 참고하세요.
           </>
         }
       />
@@ -139,6 +149,7 @@ export function NotificationSettingsFields({
               설정 방법은{" "}
               <Link
                 href={routeMap.DOCS.CUSTOM_WEBHOOK}
+                target="_blank"
                 className="underline hover:text-primary/80"
               >
                 커스텀 웹훅 문서
@@ -182,6 +193,7 @@ export function NotificationSettingsFields({
               봇에 메시지 관리 권한이 필요합니다. 자세한 내용은{" "}
               <Link
                 href={routeMap.DOCS.AUTO_CROSSPOST}
+                target="_blank"
                 className="underline hover:text-primary/80"
               >
                 자동 게시 문서

@@ -8,6 +8,7 @@ import { BellOff, Eye } from "lucide-react";
 import { NotificationPreview } from "@/components/discord/notification-preview";
 import { DEFAULT_EMBED_COLOR, parseEmbedColor } from "@/lib/discord";
 import { renderMessage } from "@/lib/message-template";
+import { parseChzzkId } from "@/lib/urls";
 import { discordQueries } from "@/queries/discord";
 import { NotificationFormValues } from "./notification-form";
 import { ServerContext } from "../server-context";
@@ -63,7 +64,7 @@ export default function NotificationPreviewPanel({
         <NotificationPreview
           className={values.disable_notification ? "opacity-40" : undefined}
           content={renderMessage(values.custom_message ?? "", {
-            chzzkId: values.chzzk_id?.trim() || "치지직ID",
+            chzzkId: parseChzzkId(values.chzzk_id ?? "") || "치지직ID",
             channelName: live.channelName,
             title: live.title,
             category: live.category,

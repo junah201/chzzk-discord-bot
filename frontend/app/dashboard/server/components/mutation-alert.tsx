@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ArrowRight, ExternalLink } from "lucide-react";
+import { ExternalLink } from "lucide-react";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { getErrorHelp, getErrorMessage } from "@/lib/api-error";
 import { ErrorHelp } from "@/lib/error-messages";
@@ -35,9 +35,9 @@ export function ErrorHelpLink({ help }: { help: ErrorHelp }) {
   }
 
   return (
-    <Link href={help.href} className={className}>
+    <Link href={help.href} target="_blank" className={className}>
       {help.label}
-      <ArrowRight className="h-3.5 w-3.5" />
+      <ExternalLink className="h-3.5 w-3.5" />
     </Link>
   );
 }

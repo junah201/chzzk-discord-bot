@@ -18,12 +18,12 @@ export default function TroubleshootingPage() {
       <h2>알림 등록 시 발생하는 오류</h2>
       <PolicyCallout
         variant="warning"
-        title="입력한 ID로 치지직 채널을 찾지 못했습니다."
+        title="입력한 주소나 ID로 치지직 채널을 찾지 못했습니다."
       >
         <ul className="mb-0">
           <li>
-            치지직 ID를 잘못 입력했을 가능성이 큽니다. 채널 주소의 맨 뒷부분이
-            정확한지 확인해 주세요. 닉네임이 아니라{" "}
+            주소나 ID를 잘못 입력했을 가능성이 큽니다. 치지직 채널 페이지의
+            주소를 다시 복사해 붙여 넣어 주세요. ID만 입력한다면 닉네임이 아니라{" "}
             <strong>영문/숫자로 된 고유 ID</strong>여야 합니다.
           </li>
           <li>한 번도 방송을 켜지 않은 채널은 등록할 수 없습니다.</li>

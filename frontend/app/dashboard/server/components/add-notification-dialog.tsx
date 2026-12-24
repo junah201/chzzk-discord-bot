@@ -19,6 +19,7 @@ import { useForm } from "react-hook-form";
 import { Button } from "@/components/ui/button";
 import { useNotificationActions } from "@/hooks/use-notifications";
 import { Loader2, Plus } from "lucide-react";
+import { parseChzzkId } from "@/lib/urls";
 import { ServerContext } from "../server-context";
 
 interface AddNotificationDialogProps {
@@ -77,19 +78,25 @@ export default function AddNotificationDialog({
 
         <form
           noValidate
-          onSubmit={handleSubmit((data) =>
-            add.mutate(data, {
-              onSuccess: () => {
-                reset();
-                onOpenChange(false);
-                onFeedback({
-                  variant: "success",
-                  title: "알림을 추가했습니다.",
-                  description: "테스트 알림을 보내 확인해 보세요.",
-                });
+          onSubmit={handleSubmit((data) => {
+            const chzzkId = parseChzzkId(data.chzzk_id);
+            if (!chzzkId) return;
+
+            add.mutate(
+              { ...data, chzzk_id: chzzkId },
+              {
+                onSuccess: () => {
+                  reset();
+                  onOpenChange(false);
+                  onFeedback({
+                    variant: "success",
+                    title: "알림을 추가했습니다.",
+                    description: "테스트 알림을 보내 확인해 보세요.",
+                  });
+                },
               },
-            }),
-          )}
+            );
+          })}
           className="flex flex-col gap-4"
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 py-4 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
