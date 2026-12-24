@@ -1,3 +1,4 @@
+import { sendGAEvent } from "@next/third-parties/google";
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
 import type { ProductType } from "@/constants/payment";
@@ -57,7 +58,10 @@ export const useCreatePaymentRequest = (guildId: string | null) => {
       api.post<PaymentRequest>(`/discord/${guildId}/payment-requests`, data, {
         timeout: 30000,
       }),
-    onSuccess: (paymentRequest) => {
+    onSuccess: (paymentRequest, variables) => {
+      sendGAEvent("event", "payment_request", {
+        product_type: variables.product_type,
+      });
       queryClient.setQueryData<Guild>(keys.guildStatus(guildId), (old) =>
         old ? { ...old, payment_request: paymentRequest } : old,
       );

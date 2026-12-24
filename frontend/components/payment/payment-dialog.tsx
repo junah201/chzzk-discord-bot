@@ -1,6 +1,7 @@
 "use client";
 
-import { useId, useState } from "react";
+import { useEffect, useEffectEvent, useId, useState } from "react";
+import { sendGAEvent } from "@next/third-parties/google";
 import { useQuery } from "@tanstack/react-query";
 import { Loader2 } from "lucide-react";
 import MutationAlert from "@/app/dashboard/server/components/mutation-alert";
@@ -84,6 +85,11 @@ function PaymentFlow({
   const productType = isSubscribed ? MONTHLY_SUB : product;
   const selected = PRODUCTS.find((item) => item.type === productType)!;
   const isPending = status.data?.payment_request?.status === "PENDING";
+
+  const reportOpen = useEffectEvent(() => {
+    sendGAEvent("event", "payment_open", { product_type: initialProduct });
+  });
+  useEffect(() => reportOpen(), []);
 
   if (step === "done") {
     return (
@@ -210,6 +216,9 @@ function PaymentFlow({
       className="grid gap-4"
       onSubmit={(e) => {
         e.preventDefault();
+        sendGAEvent("event", "payment_deposit_view", {
+          product_type: productType,
+        });
         setStep("deposit");
       }}
     >

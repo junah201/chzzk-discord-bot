@@ -2,6 +2,7 @@
 
 import { CSSProperties, use, useRef, useState } from "react";
 import { formatDateTime, fromNow } from "@/lib/date";
+import { sendGAEvent } from "@next/third-parties/google";
 import { useQuery } from "@tanstack/react-query";
 import { motion } from "motion/react";
 
@@ -76,6 +77,11 @@ export default function NotificationManager({
     setFeedbackKey((key) => key + 1);
   };
 
+  const handleAddOpenChange = (open: boolean) => {
+    if (open) sendGAEvent("event", "notification_form_open");
+    setIsAddOpen(open);
+  };
+
   const handlePageChange = (next: number) => {
     setPage(next);
     listRef.current?.scrollIntoView({ block: "start" });
@@ -130,7 +136,7 @@ export default function NotificationManager({
           )}
           <AddNotificationDialog
             open={isAddOpen}
-            onOpenChange={setIsAddOpen}
+            onOpenChange={handleAddOpenChange}
             disabled={!canAdd}
             onFeedback={handleFeedback}
           />
@@ -184,7 +190,7 @@ export default function NotificationManager({
         ) : notifications.length === 0 ? (
           <NotificationTableEmpty
             canAdd={canAdd}
-            onAdd={() => setIsAddOpen(true)}
+            onAdd={() => handleAddOpenChange(true)}
           />
         ) : filtered.length === 0 ? (
           <p className="py-12 text-center text-sm text-muted-foreground">

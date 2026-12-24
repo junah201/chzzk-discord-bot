@@ -1,6 +1,7 @@
 "use client";
 
 import { use } from "react";
+import { sendGAEvent } from "@next/third-parties/google";
 import {
   NotificationSettingsFields,
   NotificationTargetFields,
@@ -60,6 +61,12 @@ export default function AddNotificationDialog({
     onOpenChange(nextOpen);
   };
 
+  const reportInvalidFields = (errors: object) => {
+    for (const field of Object.keys(errors)) {
+      sendGAEvent("event", "notification_form_invalid", { field });
+    }
+  };
+
   return (
     <Dialog open={open} onOpenChange={handleOpenChange}>
       <DialogTrigger asChild>
@@ -96,7 +103,7 @@ export default function AddNotificationDialog({
                 },
               },
             );
-          })}
+          }, reportInvalidFields)}
           className="flex flex-col gap-4"
         >
           <div className="grid grid-cols-[minmax(0,1fr)] gap-8 py-4 @5xl:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">

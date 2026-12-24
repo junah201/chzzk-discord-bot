@@ -1,5 +1,7 @@
 "use client";
 
+import { useEffect } from "react";
+import { sendGAEvent } from "@next/third-parties/google";
 import { Bot, ArrowLeft, ExternalLink, ShieldAlert } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
 import routeMap from "@/constants/route-map";
@@ -9,6 +11,10 @@ import { StatusPageLayout } from "@/components/layouts/status-page-layout";
 import { StatusIcon } from "@/components/layouts/status-icon";
 
 export default function BotMissingPage() {
+  useEffect(() => {
+    sendGAEvent("event", "bot_missing_view");
+  }, []);
+
   return (
     <StatusPageLayout
       icon={<StatusIcon icon={<Bot />} badge={<ShieldAlert />} />}

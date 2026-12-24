@@ -1,5 +1,6 @@
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { api } from "@/lib/api-client";
+import { getErrorReason } from "@/lib/api-error";
 import { Guild, Notification } from "@/types/api";
 import { keys as notificationKeys } from "@/queries/notifications";
 import { keys as discordKeys } from "@/queries/discord";
@@ -65,6 +66,11 @@ export const useNotificationActions = (guildId: string) => {
         channel_id: variables.channel_id,
       });
     },
+    onError: (error) => {
+      sendGAEvent("event", "create_notification_fail", {
+        error_code: getErrorReason(error),
+      });
+    },
   });
 
   const deleteMutation = useMutation({
@@ -123,12 +129,13 @@ export const useNotificationActions = (guildId: string) => {
         result: "success",
       });
     },
-    onError: (_, variables) => {
+    onError: (error, variables) => {
       sendGAEvent("event", "test_notification", {
         guild_id: guildId,
         chzzk_id: variables.chzzk_id,
         channel_id: variables.channel_id,
         result: "fail",
+        error_code: getErrorReason(error),
       });
     },
   });

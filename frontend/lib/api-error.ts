@@ -10,6 +10,13 @@ export function getErrorCode(error: unknown): string | undefined {
   return getErrorData(error)?.code;
 }
 
+/** GA에 보낼 오류 구분값. 사용자가 입력한 값이 섞일 수 있는 오류 문구는 쓰지 않는다. */
+export function getErrorReason(error: unknown): string {
+  if (!isAxiosError(error)) return "UNKNOWN";
+  if (!error.response) return "NETWORK_ERROR";
+  return getErrorCode(error) ?? `HTTP_${error.response.status}`;
+}
+
 function getErrorCopy(code: string | undefined) {
   return code && Object.prototype.hasOwnProperty.call(ERROR_MESSAGES, code)
     ? ERROR_MESSAGES[code]
