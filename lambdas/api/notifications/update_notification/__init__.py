@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import UTC, datetime
 
 import boto3
 from botocore.exceptions import ClientError
@@ -20,6 +21,20 @@ dynamodb = boto3.client("dynamodb")
 
 logger = logging.getLogger()
 logger.setLevel(logging.INFO)
+
+
+def is_notification_enabled(chzzk_id: str, channel_id: str) -> bool:
+    res = dynamodb.get_item(
+        TableName="chzzk-bot-db",
+        Key={
+            "PK": {"S": f"CHZZK#{chzzk_id}"},
+            "SK": {"S": f"NOTI#{channel_id}"},
+        },
+        ProjectionExpression="disable_notification",
+        ConsistentRead=True,
+    )
+    item = res.get("Item", {})
+    return not item.get("disable_notification", {"BOOL": False})["BOOL"]
 
 
 @middleware(require_guild_admin=True, verify_token_app=True)
@@ -121,6 +136,7 @@ def handler(event, _context):
             "disable_notification = :dn",
             "is_subscription_active = :isa",
             "chzzk_id = :cid",
+            "updated_at = :ua",
         ]
         expression_values = {
             ":cid": {"S": chzzk_id},
@@ -131,6 +147,7 @@ def handler(event, _context):
             ":dn": {"BOOL": disable_notification},
             ":gid": {"S": guild_id},
             ":isa": {"BOOL": is_subscription_active},
+            ":ua": {"S": datetime.now(UTC).isoformat()},
         }
         # 키가 있으면 빈 값이어도 저장해서 웹훅을 지울 수 있게 한다. (embed_color와 동일)
         if has_webhook_url:
@@ -143,7 +160,14 @@ def handler(event, _context):
             set_parts.append("auto_crosspost = :ac")
             expression_values[":ac"] = {"BOOL": auto_crosspost}
 
+        # 이미 꺼진 알림은 AUTO_FAIL을 덮어쓰지 않도록 기존 이유를 그대로 둔다.
+        if disable_notification and is_notification_enabled(chzzk_id, channel_id):
+            set_parts.append("disabled_reason = :dr")
+            expression_values[":dr"] = {"S": "USER"}
+
         update_expression = "SET " + ", ".join(set_parts)
+        if not disable_notification:
+            update_expression += " REMOVE disabled_reason"
 
         dynamodb.update_item(
             TableName="chzzk-bot-db",

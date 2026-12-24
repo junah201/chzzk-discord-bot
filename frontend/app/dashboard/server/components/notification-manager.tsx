@@ -299,13 +299,20 @@ function NotificationStatus({
   notification: Notification;
 }) {
   const isSuccess = n.last_noti_status === "SUCCESS";
+  const isAutoDisabled =
+    n.disable_notification && n.disabled_reason === "AUTO_FAIL";
 
   return (
     <div className="flex flex-col items-start gap-1 text-sm text-muted-foreground">
       {n.disable_notification && (
         <span className="inline-flex items-center gap-1 rounded-md bg-foreground/10 px-2 py-0.5 font-medium text-foreground">
           <Pause className="size-3.5 fill-current" />
-          일시 중지됨
+          {isAutoDisabled ? "전송 실패로 중지됨" : "일시 중지됨"}
+        </span>
+      )}
+      {isAutoDisabled && (
+        <span className="text-xs">
+          채널 권한을 확인한 뒤 알림을 다시 켜 주세요.
         </span>
       )}
       {n.last_noti_at ? (

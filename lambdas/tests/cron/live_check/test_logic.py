@@ -120,8 +120,11 @@ def test_delivery_update_network_error_is_not_counted(prev):
 def test_delivery_update_disables_after_three_failures(noti, disabled):
     attrs = delivery_update(500, noti, "cid", CHZZK, NOW)
     assert ("disable_notification" in attrs) is disabled
+    assert ("disabled_reason" in attrs) is disabled
+    assert "updated_at" not in attrs
     if disabled:
         assert attrs["disable_notification"] == {"BOOL": True}
+        assert attrs["disabled_reason"] == {"S": "AUTO_FAIL"}
 
 
 def test_delivery_update_success_never_disables():

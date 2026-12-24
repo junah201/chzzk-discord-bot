@@ -88,4 +88,5 @@ def delivery_update(
     }
     if counts_as_failure and fail_count >= MAX_NOTI_FAIL_COUNT:
         attrs["disable_notification"] = {"BOOL": True}
+        attrs["disabled_reason"] = {"S": "AUTO_FAIL"}
     return attrs

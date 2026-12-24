@@ -1,5 +1,6 @@
 import importlib
 import json
+from datetime import UTC, datetime
 
 import pytest
 from botocore.exceptions import ClientError
@@ -217,6 +218,74 @@ class TestSuccess:
         res, _ = call(custom_message="x")
 
         assert res["statusCode"] == 204
+
+
+class TestTimestamps:
+    def test_updates_updated_at_and_keeps_created_at(self, setup):
+        old = "2026-01-01T00:00:00+00:00"
+        put_noti(setup.table, created_at=old, updated_at=old)
+
+        before = datetime.now(UTC)
+        call()
+        after = datetime.now(UTC)
+
+        noti = get_noti(setup.table)
+        assert noti["created_at"] == old
+        assert before <= datetime.fromisoformat(noti["updated_at"]) <= after
+
+    def test_does_not_invent_created_at_for_old_notification(self, setup):
+        call()
+
+        assert "created_at" not in get_noti(setup.table)
+
+
+class TestDisabledReason:
+    def test_turning_off_records_user(self, setup):
+        call(disable_notification=True)
+
+        assert get_noti(setup.table)["disabled_reason"] == "USER"
+
+    def test_turning_off_item_without_flag_records_user(self, setup):
+        setup.table.update_item(
+            Key={"PK": f"CHZZK#{CHZZK_ID}", "SK": f"NOTI#{CHANNEL_ID}"},
+            UpdateExpression="REMOVE disable_notification",
+        )
+
+        call(disable_notification=True)
+
+        assert get_noti(setup.table)["disabled_reason"] == "USER"
+
+    @pytest.mark.parametrize("reason", ["USER", "AUTO_FAIL"])
+    def test_editing_disabled_notification_keeps_reason(self, setup, reason):
+        put_noti(setup.table, disable_notification=True, disabled_reason=reason)
+
+        call(custom_message="x", disable_notification=True)
+
+        noti = get_noti(setup.table)
+        assert (noti["custom_message"], noti["disabled_reason"]) == ("x", reason)
+
+    def test_editing_old_disabled_notification_leaves_reason_missing(self, setup):
+        put_noti(setup.table, disable_notification=True)
+
+        call(disable_notification=True)
+
+        assert "disabled_reason" not in get_noti(setup.table)
+
+    def test_turning_on_removes_reason(self, setup):
+        put_noti(setup.table, disable_notification=True, disabled_reason="AUTO_FAIL")
+
+        call(disable_notification=False)
+
+        noti = get_noti(setup.table)
+        assert noti["disable_notification"] is False
+        assert "disabled_reason" not in noti
+
+    def test_missing_notification_is_404_when_turning_off(self, ddb):
+        put_guild(ddb.table)
+
+        res, _ = call(disable_notification=True)
+
+        assert res["statusCode"] == 404
 
 
 class TestValidation:

@@ -95,6 +95,9 @@ export interface Notification {
   disable_tag?: boolean;
   disable_button: boolean;
   disable_notification: boolean;
+  disabled_reason?: "USER" | "AUTO_FAIL";
+  created_at?: string;
+  updated_at?: string;
   last_noti_at: string | null;
   last_noti_status: string;
 }

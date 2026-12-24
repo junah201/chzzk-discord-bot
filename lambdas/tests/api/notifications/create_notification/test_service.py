@@ -1,4 +1,5 @@
 import importlib
+from datetime import UTC, datetime
 
 import pytest
 from shared.exceptions import BadRequestError
@@ -209,9 +210,15 @@ class TestSaveNotification:
         assert get_guild(ddb.table)["current_count"] == 1
 
     def test_saves_notification_with_defaults(self, ddb, subscription_active):
+        before = datetime.now(UTC)
         save(body={})
+        after = datetime.now(UTC)
 
-        assert get_noti(ddb.table) == {
+        noti = get_noti(ddb.table)
+        created_at = noti.pop("created_at")
+        assert before <= datetime.fromisoformat(created_at) <= after
+        assert noti.pop("updated_at") == created_at
+        assert noti == {
             "PK": f"CHZZK#{CHZZK_ID}",
             "SK": f"NOTI#{CHANNEL_ID}",
             "type": "NOTI",
@@ -247,6 +254,7 @@ class TestSaveNotification:
             noti["disable_button"],
             noti["disable_notification"],
         ) == (True, True, True)
+        assert noti["disabled_reason"] == "USER"
 
     @pytest.mark.parametrize(
         "flag",

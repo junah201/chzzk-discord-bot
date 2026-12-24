@@ -1,5 +1,6 @@
 import json
 import logging
+from datetime import UTC, datetime
 
 import boto3
 from shared.exceptions import BadRequestError
@@ -95,6 +96,7 @@ def save_notification_and_increment_counter(
     """NOTI 아이템 저장과 GUILD current_count 증가(+1)를 하나의 트랜잭션으로 처리합니다.
     GUILD가 없으면 같은 트랜잭션에서 기본값(max_limit 5)으로 만들고, 있으면 기존 값을 유지합니다.
     """
+    now = datetime.now(UTC).isoformat()
     item = {
         "PK": {"S": f"CHZZK#{chzzk_id}"},
         "SK": {"S": f"NOTI#{channel_id}"},
@@ -111,7 +113,11 @@ def save_notification_and_increment_counter(
         "disable_tag": {"BOOL": body.get("disable_tag", False)},
         "disable_notification": {"BOOL": body.get("disable_notification", False)},
         "index": {"N": "-1"},
+        "created_at": {"S": now},
+        "updated_at": {"S": now},
     }
+    if item["disable_notification"]["BOOL"]:
+        item["disabled_reason"] = {"S": "USER"}
     webhook_url = body.get("webhook_url", "").strip()
     embed_color = body.get("embed_color", "").strip()
     auto_crosspost = body.get("auto_crosspost", False)
