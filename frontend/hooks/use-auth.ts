@@ -10,6 +10,9 @@ import { sendGAEvent } from "@next/third-parties/google";
 
 const OAUTH_STATE_KEY = "discord-oauth-state";
 const LOGIN_RETURN_KEY = "login-return-path";
+const REPORTED_LOGIN_FAILURE_KEY = "reported-login-failure";
+
+export type LoginFailure = "cancelled" | "oauth_error" | "oauth_code_missing";
 
 /** 로그인이 끝나면 대시보드 대신 돌아올 사이트 안의 경로를 저장합니다. */
 export const saveLoginReturnPath = (path: string) => {
@@ -20,6 +23,18 @@ const takeLoginReturnPath = () => {
   const path = sessionStorage.getItem(LOGIN_RETURN_KEY);
   sessionStorage.removeItem(LOGIN_RETURN_KEY);
   return path;
+};
+
+/** 새로고침이나 뒤로 가기로 같은 콜백 주소가 다시 열려도 이벤트는 한 번만 보냅니다. */
+export const reportLoginFailure = (failure: LoginFailure, callback: string) => {
+  if (sessionStorage.getItem(REPORTED_LOGIN_FAILURE_KEY) === callback) return;
+  sessionStorage.setItem(REPORTED_LOGIN_FAILURE_KEY, callback);
+
+  if (failure === "cancelled") {
+    sendGAEvent("event", "login_cancel");
+  } else {
+    sendGAEvent("event", "exception", { description: failure });
+  }
 };
 
 export const useAuth = () => {
