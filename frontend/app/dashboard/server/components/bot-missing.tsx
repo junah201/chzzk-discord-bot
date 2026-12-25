@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect } from "react";
+import { use, useEffect } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
 import { Bot, ArrowLeft, ExternalLink, ShieldAlert } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
@@ -9,8 +9,11 @@ import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { StatusPageLayout } from "@/components/layouts/status-page-layout";
 import { StatusIcon } from "@/components/layouts/status-icon";
+import { ServerContext } from "../server-context";
 
 export default function BotMissingPage() {
+  const { serverId } = use(ServerContext);
+
   useEffect(() => {
     sendGAEvent("event", "bot_missing_view");
   }, []);
@@ -43,7 +46,7 @@ export default function BotMissingPage() {
       }
     >
       <LinkButton
-        href={routeMap.REDIRECTS.INVITE}
+        href={routeMap.REDIRECTS.INVITE_TO_SERVER(serverId)}
         target="_blank"
         size="lg"
         className="w-full group"

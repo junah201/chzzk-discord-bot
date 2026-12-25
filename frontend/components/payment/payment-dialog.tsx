@@ -276,7 +276,9 @@ function PaymentFlow({
       <div role="status" className="text-sm empty:hidden">
         {isPending &&
           "이 서버에는 입금을 확인하고 있는 신청이 있습니다. 확인이 끝난 뒤 다시 신청해 주세요."}
-        {status.error && <ServerStatusError error={status.error} />}
+        {status.error && serverId && (
+          <ServerStatusError error={status.error} serverId={serverId} />
+        )}
       </div>
       <DialogFooter>
         <Button
@@ -292,7 +294,13 @@ function PaymentFlow({
   );
 }
 
-function ServerStatusError({ error }: { error: unknown }) {
+function ServerStatusError({
+  error,
+  serverId,
+}: {
+  error: unknown;
+  serverId: string;
+}) {
   if (getErrorCode(error) !== "BOT_NOT_JOINED") {
     return <span className="text-rose-400">{getErrorMessage(error)}</span>;
   }
@@ -300,7 +308,7 @@ function ServerStatusError({ error }: { error: unknown }) {
     <>
       이 서버에는 치직 봇이 없습니다.{" "}
       <a
-        href={routeMap.REDIRECTS.INVITE}
+        href={routeMap.REDIRECTS.INVITE_TO_SERVER(serverId)}
         target="_blank"
         rel="noopener noreferrer"
         className="text-primary underline"
