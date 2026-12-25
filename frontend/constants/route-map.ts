@@ -15,6 +15,7 @@ export const routeMap = {
   },
   REDIRECTS: {
     INVITE: "/invite/",
+    INVITE_TO_SERVER: (id: string) => `/invite/?guild_id=${id}`,
     SUPPORT_SERVER: "/support-server/",
   },
   AUTH: {

@@ -1,14 +1,25 @@
 "use client";
 
-import { useEffect } from "react";
+import { Suspense, useEffect } from "react";
+import { useSearchParams } from "next/navigation";
 import { Bot, Loader2, ExternalLink } from "lucide-react";
 import { StatusPageLayout } from "@/components/layouts/status-page-layout";
 import { StatusIcon } from "@/components/layouts/status-icon";
 import { LinkButton } from "@/components/ui/link-button";
-import { BOT_INVITE_URL } from "@/constants/links";
+import { getBotInviteUrl } from "@/constants/links";
 import { sendGAEvent } from "@next/third-parties/google";
 
 export default function InviteRedirectPage() {
+  return (
+    <Suspense>
+      <ClientInviteRedirectPage />
+    </Suspense>
+  );
+}
+
+function ClientInviteRedirectPage() {
+  const inviteUrl = getBotInviteUrl(useSearchParams().get("guild_id"));
+
   useEffect(() => {
     sendGAEvent("event", "click_invite_bot", {
       location: "redirect_page",
@@ -16,11 +27,11 @@ export default function InviteRedirectPage() {
     });
 
     const timer = setTimeout(() => {
-      window.location.replace(BOT_INVITE_URL);
+      window.location.replace(inviteUrl);
     }, 500);
 
     return () => clearTimeout(timer);
-  }, []);
+  }, [inviteUrl]);
 
   return (
     <StatusPageLayout
@@ -43,7 +54,7 @@ export default function InviteRedirectPage() {
     >
       <div className="w-full flex justify-center">
         <LinkButton
-          href={BOT_INVITE_URL}
+          href={inviteUrl}
           target="_self"
           variant="secondary"
           size="lg"
