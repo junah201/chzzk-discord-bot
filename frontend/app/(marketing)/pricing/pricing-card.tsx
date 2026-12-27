@@ -35,7 +35,7 @@ export default function PricingCard({ plan, index }: PricingCardProps) {
             {plan.name}
           </h3>
           {plan.tag && (
-            <span className="shrink-0 rounded-full bg-primary/15 px-2.5 py-0.5 text-xs font-medium text-primary">
+            <span className="shrink-0 rounded-full bg-primary/15 px-2.5 pt-[3px] pb-0.5 text-xs font-medium text-primary">
               {plan.tag}
             </span>
           )}
