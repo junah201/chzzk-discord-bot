@@ -1,18 +1,30 @@
 "use client";
 
-import { use, useEffect } from "react";
+import { use, useEffect, useEffectEvent } from "react";
 import { sendGAEvent } from "@next/third-parties/google";
-import { Bot, ArrowLeft, ExternalLink, ShieldAlert } from "lucide-react";
+import { focusManager } from "@tanstack/react-query";
+import { Bot, ExternalLink, Loader2, Plus, RefreshCcw } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
 import routeMap from "@/constants/route-map";
 import Link from "next/link";
 import { Button } from "@/components/ui/button";
 import { StatusPageLayout } from "@/components/layouts/status-page-layout";
 import { StatusIcon } from "@/components/layouts/status-icon";
+import { useRecheckBot } from "@/hooks/use-recheck-bot";
+import { getErrorCode, getErrorMessage } from "@/lib/api-error";
 import { ServerContext } from "../server-context";
 
 export default function BotMissingPage() {
   const { serverId } = use(ServerContext);
+  const { mutate: recheck, isPending, error } = useRecheckBot(serverId);
+
+  const handleFocus = useEffectEvent((focused: boolean) => {
+    if (focused && !isPending) recheck();
+  });
+  useEffect(
+    () => focusManager.subscribe((focused) => handleFocus(focused)),
+    [],
+  );
 
   useEffect(() => {
     sendGAEvent("event", "bot_missing_view");
@@ -20,19 +32,25 @@ export default function BotMissingPage() {
 
   return (
     <StatusPageLayout
-      icon={<StatusIcon icon={<Bot />} badge={<ShieldAlert />} />}
-      title="서버에 치직 봇이 없습니다"
+      icon={
+        <StatusIcon
+          icon={<Bot />}
+          badge={<Plus />}
+          badgeClassName="bg-primary text-primary-foreground"
+        />
+      }
+      title="봇을 초대해 주세요"
       description={
         <>
-          서비스를 이용하려면 먼저 치직 봇을
+          초대를 마치고 이 화면으로 돌아오면
           <br />
-          서버에 초대해야 합니다.
+          알림을 등록할 수 있습니다.
         </>
       }
       footer={
         <p className="text-sm text-muted-foreground">
-          이미 초대했다면 봇의 ‘채널 보기’ 권한이 꺼져 있을 수 있습니다. 서버
-          설정에서 권한을 확인해 주세요. 그래도 안 되면{" "}
+          초대했는데도 넘어가지 않는다면 봇의 ‘채널 보기’ 권한이 꺼져 있을 수
+          있습니다. 서버 설정에서 권한을 확인해 주세요. 그래도 안 되면{" "}
           <Link
             href={routeMap.REDIRECTS.SUPPORT_SERVER}
             target="_blank"
@@ -57,11 +75,25 @@ export default function BotMissingPage() {
         variant="outline"
         size="lg"
         className="w-full hover:bg-transparent hover:text-foreground text-muted-foreground"
-        onClick={() => window.location.reload()}
+        disabled={isPending}
+        onClick={() => recheck()}
       >
-        <ArrowLeft className="w-4 h-4 mr-2" />
-        초대했다면 새로고침
+        {isPending ? (
+          <Loader2 className="w-4 h-4 mr-2 animate-spin" />
+        ) : (
+          <RefreshCcw className="w-4 h-4 mr-2" />
+        )}
+        {isPending ? "확인하는 중" : "초대 확인하기"}
       </Button>
+      <p
+        role="status"
+        className="text-sm text-muted-foreground break-keep empty:hidden"
+      >
+        {error &&
+          (getErrorCode(error) === "BOT_NOT_JOINED"
+            ? "아직 봇이 서버에 들어오지 않았습니다. 디스코드에서 승인까지 마쳐 주세요."
+            : getErrorMessage(error))}
+      </p>
     </StatusPageLayout>
   );
 }

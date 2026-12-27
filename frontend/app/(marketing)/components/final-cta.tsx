@@ -19,12 +19,11 @@ export function FinalCta() {
             </p>
           </div>
           <LinkButton
-            href={routeMap.REDIRECTS.INVITE}
-            target="_blank"
+            href={routeMap.DASHBOARD.HOME}
             size="lg"
             className="w-full shrink-0 md:w-auto"
           >
-            봇 초대하기
+            무료로 시작하기
             <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
           </LinkButton>
         </Reveal>

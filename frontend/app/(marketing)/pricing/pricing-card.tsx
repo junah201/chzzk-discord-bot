@@ -71,8 +71,7 @@ export default function PricingCard({ plan, index }: PricingCardProps) {
 
         {plan.id === "free" ? (
           <LinkButton
-            href={routeMap.REDIRECTS.INVITE}
-            target="_blank"
+            href={routeMap.DASHBOARD.HOME}
             className="mt-auto border border-primary"
           >
             무료로 시작하기
