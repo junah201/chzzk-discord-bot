@@ -74,7 +74,7 @@ export default function PricingCard({ plan, index }: PricingCardProps) {
             href={routeMap.DASHBOARD.HOME}
             className="mt-auto border border-primary"
           >
-            무료로 시작하기
+            방송 알림 설정하기
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </LinkButton>
         ) : (

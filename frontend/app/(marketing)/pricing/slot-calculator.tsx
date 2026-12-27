@@ -317,7 +317,7 @@ export default function SlotCalculator() {
 
           {plan.amount === 0 ? (
             <LinkButton href={routeMap.DASHBOARD.HOME} className="mt-auto">
-              무료로 시작하기
+              방송 알림 설정하기
               <ArrowRight className="size-4" />
             </LinkButton>
           ) : (

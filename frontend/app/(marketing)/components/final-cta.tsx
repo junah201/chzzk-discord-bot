@@ -15,7 +15,8 @@ export function FinalCta() {
               <span className="text-primary">디스코드로 알리세요</span>
             </h2>
             <p className="mt-5 text-lg text-muted-foreground">
-              내 방송도, 좋아하는 스트리머의 방송도 알림 5개까지 무료입니다.
+              내 방송도, 좋아하는 스트리머의 방송도 치지직 채널만 등록하면
+              됩니다.
             </p>
           </div>
           <LinkButton
@@ -23,7 +24,7 @@ export function FinalCta() {
             size="lg"
             className="w-full shrink-0 md:w-auto"
           >
-            무료로 시작하기
+            방송 알림 설정하기
             <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
           </LinkButton>
         </Reveal>
