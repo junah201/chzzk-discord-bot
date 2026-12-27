@@ -32,7 +32,7 @@ export default function Header() {
             {navLinks.map((link) => (
               <NavLink key={link.href} {...link} />
             ))}
-            <LinkButton href={routeMap.DASHBOARD.HOME} variant="primary">
+            <LinkButton href={routeMap.DASHBOARD.HOME} variant="secondary">
               대시보드로 이동
             </LinkButton>
           </div>
