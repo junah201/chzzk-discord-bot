@@ -63,17 +63,16 @@ export function Metrics() {
 
             <div className="mt-10 flex flex-col gap-4 sm:flex-row sm:items-center">
               <LinkButton
-                href={routeMap.REDIRECTS.INVITE}
-                target="_blank"
+                href={routeMap.DASHBOARD.HOME}
                 variant="primary"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                봇 초대하기
+                무료로 시작하기
                 <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
               </LinkButton>
               <p className="text-sm text-muted-foreground">
-                초대 후 대시보드에서 바로 알림을 등록할 수 있습니다.
+                대시보드에서 봇을 초대하고 알림을 등록할 수 있습니다.
               </p>
             </div>
           </motion.div>

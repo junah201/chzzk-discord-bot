@@ -12,7 +12,7 @@ import { isAxiosError } from "axios";
 import { ACCESS_TOKEN } from "@/constants/cookies";
 import routeMap from "@/constants/route-map";
 import { removeCookie } from "@/lib/cookie";
-import { getErrorMessage } from "@/lib/api-error";
+import { getErrorCode, getErrorMessage } from "@/lib/api-error";
 
 interface ErrorMeta extends Record<string, unknown> {
   // 화면에서 직접 에러를 보여주는 쿼리/뮤테이션은 전역 토스트를 띄우지 않음
@@ -71,7 +71,11 @@ export default function ReactQueryProvider({
           },
         },
         queryCache: new QueryCache({
-          onError: (error, query) => handleError(error, query.meta),
+          onError: (error, query) => {
+            // 서버 페이지가 봇 초대 화면으로 안내함
+            if (getErrorCode(error) === "BOT_NOT_JOINED") return;
+            handleError(error, query.meta);
+          },
         }),
         mutationCache: new MutationCache({
           onError: (error, _variables, _context, mutation) =>

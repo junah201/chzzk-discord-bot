@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, LayoutDashboard } from "lucide-react";
+import { ArrowRight } from "lucide-react";
 import { LinkButton } from "@/components/ui/link-button";
 import { GlowEffect } from "@/components/ui/glow-effect";
 import routeMap from "@/constants/route-map";
@@ -39,27 +39,20 @@ export function Hero() {
               디스코드 채널로 알려드립니다.
             </p>
 
-            <div className="flex flex-col sm:flex-row items-center justify-center gap-4 lg:justify-start">
+            <div className="flex flex-col items-center gap-4 lg:items-start">
               <LinkButton
-                href={routeMap.REDIRECTS.INVITE}
-                target="_blank"
+                href={routeMap.DASHBOARD.HOME}
                 variant="primary"
                 effect="glow"
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                봇 초대하기
+                무료로 시작하기
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </LinkButton>
-              <LinkButton
-                href={routeMap.DASHBOARD.HOME}
-                variant="secondary"
-                size="lg"
-                className="w-full sm:w-auto"
-              >
-                <LayoutDashboard className="w-5 h-5" />
-                대시보드
-              </LinkButton>
+              <p className="text-sm text-balance text-muted-foreground break-keep">
+                디스코드로 로그인하고 서버를 고르면 봇 초대부터 안내해 드립니다.
+              </p>
             </div>
           </div>
 
