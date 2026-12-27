@@ -47,11 +47,11 @@ export function Hero() {
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                무료로 시작하기
+                방송 알림 설정하기
                 <ArrowRight className="w-5 h-5 group-hover:translate-x-1 transition-transform" />
               </LinkButton>
               <p className="text-sm text-balance text-muted-foreground break-keep">
-                디스코드로 로그인하고 서버를 고르면 봇 초대부터 안내해 드립니다.
+                디스코드로 로그인하면 봇 초대부터 안내해 드립니다.
               </p>
             </div>
           </div>

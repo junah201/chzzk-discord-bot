@@ -68,7 +68,7 @@ export function Metrics() {
                 size="lg"
                 className="w-full sm:w-auto"
               >
-                무료로 시작하기
+                방송 알림 설정하기
                 <ArrowRight className="size-5 transition-transform group-hover:translate-x-1" />
               </LinkButton>
               <p className="text-sm text-muted-foreground">
