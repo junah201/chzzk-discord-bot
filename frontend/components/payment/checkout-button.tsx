@@ -1,9 +1,9 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter } from "next/navigation";
 import PaymentDialog from "@/components/payment/payment-dialog";
-import { Button } from "@/components/ui/button";
+import { Button, type ButtonProps } from "@/components/ui/button";
 import { ACCESS_TOKEN } from "@/constants/cookies";
 import { PRODUCTS } from "@/constants/payment";
 import routeMap from "@/constants/route-map";
@@ -14,7 +14,9 @@ const CHECKOUT_PARAM = "checkout";
 
 interface CheckoutButtonProps {
   planId: string;
+  variant?: ButtonProps["variant"];
   className?: string;
+  children?: ReactNode;
 }
 
 function findProduct(planId: string) {
@@ -23,7 +25,9 @@ function findProduct(planId: string) {
 
 export default function CheckoutButton({
   planId,
+  variant,
   className,
+  children = "결제하기",
 }: CheckoutButtonProps) {
   const router = useRouter();
   const [open, setOpen] = useState(false);
@@ -39,8 +43,8 @@ export default function CheckoutButton({
 
   return (
     <>
-      <Button onClick={handleClick} className={className}>
-        결제하기
+      <Button onClick={handleClick} variant={variant} className={className}>
+        {children}
       </Button>
       <PaymentDialog
         open={open}

@@ -2,10 +2,19 @@
 
 import { motion } from "motion/react";
 import { revealProps } from "../components/reveal";
-import { Check } from "lucide-react";
+import { ArrowRight, Check } from "lucide-react";
+import CheckoutButton from "@/components/payment/checkout-button";
 import { Card } from "@/components/ui/card";
+import { LinkButton } from "@/components/ui/link-button";
+import routeMap from "@/constants/route-map";
 import { cn } from "@/lib/utils";
 import type { pricingPlans } from "./pricing-plans";
+
+const checkoutLabels = {
+  "slot-5": "슬롯 5개 신청하기",
+  "slot-10": "슬롯 10개 신청하기",
+  subscription: "구독 신청하기",
+};
 
 interface PricingCardProps {
   plan: (typeof pricingPlans)[number];
@@ -45,7 +54,7 @@ export default function PricingCard({ plan, index }: PricingCardProps) {
           {plan.description}
         </p>
 
-        <ul className="mt-6 space-y-3 border-t border-border pt-6 text-sm text-muted-foreground">
+        <ul className="mt-6 mb-8 space-y-3 border-t border-border pt-6 text-sm text-muted-foreground">
           {plan.features.map((feature, idx) => (
             <li
               key={idx}
@@ -59,6 +68,25 @@ export default function PricingCard({ plan, index }: PricingCardProps) {
             </li>
           ))}
         </ul>
+
+        {plan.id === "free" ? (
+          <LinkButton
+            href={routeMap.REDIRECTS.INVITE}
+            target="_blank"
+            className="mt-auto border border-primary"
+          >
+            무료로 시작하기
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
+          </LinkButton>
+        ) : (
+          <CheckoutButton
+            planId={plan.id}
+            variant={plan.isRecommended ? "secondary" : "outline"}
+            className="mt-auto"
+          >
+            {checkoutLabels[plan.id]}
+          </CheckoutButton>
+        )}
       </Card>
     </motion.div>
   );

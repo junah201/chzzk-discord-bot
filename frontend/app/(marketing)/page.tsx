@@ -1,4 +1,5 @@
 import { Features } from "./components/features";
+import { FinalCta } from "./components/final-cta";
 import { Hero } from "./components/hero";
 import { Metrics } from "./components/metrics";
 import { Pricing } from "./components/pricing";
@@ -13,6 +14,7 @@ export default function Home() {
         <Features />
         <Metrics />
         <Pricing />
+        <FinalCta />
       </div>
     </div>
   );
