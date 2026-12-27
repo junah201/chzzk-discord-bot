@@ -72,9 +72,10 @@ export default function PricingCard({ plan, index }: PricingCardProps) {
         {plan.id === "free" ? (
           <LinkButton
             href={routeMap.DASHBOARD.HOME}
-            className="mt-auto border border-primary"
+            variant="outline"
+            className="mt-auto"
           >
-            방송 알림 설정하기
+            무료로 시작하기
             <ArrowRight className="size-4 transition-transform group-hover:translate-x-1" />
           </LinkButton>
         ) : (
