@@ -11,6 +11,11 @@ export const metadata: Metadata = {
 export default function NotificationsPage() {
   return (
     <DocsContainer title="2. 알림 등록하기">
+      <PolicyCallout className="my-0">
+        알림 추가, 수정, 삭제 등 모든 설정은 <strong>치직 대시보드</strong>에서
+        합니다. 디스코드 슬래시 명령어는 지원하지 않습니다.
+      </PolicyCallout>
+
       <h2>대시보드에서 알림 추가</h2>
       <ol>
         <li>

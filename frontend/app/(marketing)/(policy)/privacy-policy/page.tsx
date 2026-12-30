@@ -328,8 +328,8 @@ export default function PrivacyPolicy() {
             요구할 수 있습니다.
           </li>
           <li>
-            등록한 알림 정보는 대시보드나 명령어로 알림 설정을 삭제하여 직접
-            파기할 수 있습니다.
+            등록한 알림 정보는 대시보드에서 알림 설정을 삭제하여 직접 파기할 수
+            있습니다.
           </li>
           <li>
             그 밖의 요구는 <SupportServerLink /> 문의 채널이나 개인정보
@@ -365,7 +365,7 @@ export default function PrivacyPolicy() {
               알림 정보
             </h4>
             <p className="text-sm text-muted-foreground">
-              이용자가 대시보드나 명령어로 알림 설정을 삭제하거나, 봇이 서버에서
+              이용자가 대시보드에서 알림 설정을 삭제하거나, 봇이 서버에서
               추방되어 알림을 보낼 수 없게 되면 해당 정보를 즉시 영구
               삭제합니다.
             </p>
