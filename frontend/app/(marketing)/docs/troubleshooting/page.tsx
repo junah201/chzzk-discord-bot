@@ -24,7 +24,7 @@ export default function TroubleshootingPage() {
           <li>
             주소나 ID를 잘못 입력했을 가능성이 큽니다. 치지직 채널 페이지의
             주소를 다시 복사해 붙여 넣어 주세요. ID만 입력한다면 닉네임이 아니라{" "}
-            <strong>영문/숫자로 된 고유 ID</strong>여야 합니다.
+            <strong>영문/숫자로 된 32자리 고유 ID</strong>여야 합니다.
           </li>
           <li>한 번도 방송을 켜지 않은 채널은 등록할 수 없습니다.</li>
           <li>
@@ -76,6 +76,23 @@ export default function TroubleshootingPage() {
             사용하지 않는 알림을 삭제하거나,{" "}
             <Link href={routeMap.PRICING}>요금제</Link>를 확인해 슬롯을 늘려
             주세요.
+          </li>
+        </ul>
+      </PolicyCallout>
+      <PolicyCallout variant="warning" title="슬롯을 ○개 초과했습니다.">
+        <ul className="mb-0">
+          <li>
+            정기 구독이 만료되면 슬롯 수가 구독 전으로 돌아갑니다. 이때 등록된
+            알림이 슬롯보다 많으면 알림을 새로 등록하거나 수정할 수 없습니다.
+          </li>
+          <li>
+            초과한 수만큼 알림을 삭제하면 다시 수정할 수 있습니다. 새 알림을
+            등록하려면 슬롯이 1개 이상 남아 있어야 합니다. 일시 중지한 알림도
+            슬롯을 차지합니다.
+          </li>
+          <li>
+            알림을 모두 유지하려면 <Link href={routeMap.PRICING}>요금제</Link>
+            에서 구독을 다시 신청하거나 슬롯을 늘려 주세요.
           </li>
         </ul>
       </PolicyCallout>
@@ -217,6 +234,30 @@ export default function TroubleshootingPage() {
             커스텀 웹훅을 쓰고 있다면 웹훅이 삭제되었을 수 있습니다.
             디스코드에서 새 웹훅을 만들어 알림 설정의 웹훅 URL을 바꾸거나, 웹훅
             칸을 비워 치직 봇으로 보내도록 해 주세요.
+          </li>
+        </ul>
+      </PolicyCallout>
+      <PolicyCallout
+        variant="warning"
+        title="알림이 ‘전송 실패로 중지됨’으로 표시됩니다."
+      >
+        <ul className="mb-0">
+          <li>
+            방송 알림 전송이 <strong>3회 연속 실패</strong>하면 그 알림은
+            자동으로 중지됩니다. 권한을 고쳐도 자동으로 다시 켜지지 않습니다.
+          </li>
+          <li>
+            먼저{" "}
+            <Link href={`${routeMap.DOCS.INSTALLATION}#channel-permissions`}>
+              채널 권한
+            </Link>
+            이나 커스텀 웹훅을 고친 뒤 <strong>테스트 알림 보내기</strong>로
+            메시지가 오는지 확인해 주세요.
+          </li>
+          <li>
+            그다음 대시보드에서 알림의 <strong>수정</strong>을 눌러{" "}
+            <strong>알림 일시 중지</strong> 체크를 해제하고{" "}
+            <strong>변경사항 저장</strong>을 누르면 다음 방송부터 알림이 옵니다.
           </li>
         </ul>
       </PolicyCallout>

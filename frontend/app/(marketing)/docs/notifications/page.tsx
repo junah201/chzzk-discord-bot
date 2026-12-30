@@ -48,15 +48,19 @@ export default function NotificationsPage() {
           </p>
           <div className="bg-secondary p-3 rounded-md font-mono text-xs break-all border border-border">
             https://chzzk.naver.com/
-            <span className="text-primary font-bold">bb382c2c0cc9fa7c86</span>
+            <span className="text-primary font-bold">
+              0123456789abcdef0123456789abcdef
+            </span>
             <br />
             https://chzzk.naver.com/live/
-            <span className="text-primary font-bold">bb382c2c0cc9fa7c86</span>
+            <span className="text-primary font-bold">
+              0123456789abcdef0123456789abcdef
+            </span>
           </div>
           <p className="mt-2 text-sm text-muted-foreground">
-            주소의 마지막 부분인 고유 ID만 입력해도 됩니다. 위 예시라면{" "}
-            <code>bb382c2c0cc9fa7c86</code>입니다. 닉네임으로는 등록할 수
-            없습니다.
+            주소의 마지막 부분인 32자리 고유 ID만 입력해도 됩니다. 위 예시라면{" "}
+            <code className="break-all">0123456789abcdef0123456789abcdef</code>
+            입니다. 닉네임으로는 등록할 수 없습니다.
           </p>
         </PolicyCallout>
       </ol>
