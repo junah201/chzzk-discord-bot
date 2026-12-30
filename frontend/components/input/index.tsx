@@ -56,9 +56,7 @@ export interface CheckboxInputProps extends CommonInputProps {
 }
 
 export type BasicInputProps =
-  | TextInputProps
-  | SelectInputProps
-  | CheckboxInputProps;
+  TextInputProps | SelectInputProps | CheckboxInputProps;
 
 export type InputTypes = BasicInputProps["type"];
 
