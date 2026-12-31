@@ -1,4 +1,4 @@
-name: Backend Tests
+name: Backend Tests and Deployment
 
 on:
   pull_request:
@@ -22,7 +22,7 @@ permissions:
 
 concurrency:
   group: backend-test-${{ github.ref }}
-  cancel-in-progress: true
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
   test:
@@ -52,3 +52,65 @@ jobs:
 
       - name: Run tests
         run: uv run pytest --cov=lambdas --cov-report=term-missing
+
+  deploy:
+    needs: test
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    environment: Production
+    timeout-minutes: 10
+
+    permissions:
+      id-token: write
+      contents: read
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Stop if serverless.yml changed
+        if: github.event_name == 'push'
+        env:
+          BEFORE: ${{ github.event.before }}
+        run: |
+          if ! git diff --quiet "$BEFORE" "$GITHUB_SHA" -- serverless.yml; then
+            echo "::error::serverless.yml changed, so code was not deployed. Run 'serverless deploy' locally from the latest main."
+            exit 1
+          fi
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Build package
+        run: |
+          uv export --quiet --locked --no-dev --no-emit-project -o requirements.txt
+          uv pip install -r requirements.txt --target build --python-version 3.12 --python-platform x86_64-manylinux2014 --only-binary :all:
+          cp -r lambdas build/
+          rm -rf build/lambdas/tests
+          cd build
+          zip -qr ../package.zip . -x '*/__pycache__/*'
+
+      - name: Get AWS Access Token via OIDC
+        uses: aws-actions/configure-aws-credentials@v6
+        with:
+          role-to-assume: ${{ secrets.AWS_ROLE_ARN }}
+          aws-region: ap-northeast-2
+
+      # The response contains the function's environment variables, so never print it.
+      - name: Update function code
+        run: |
+          names=$(yq '.functions[].name' serverless.yml)
+          failed=0
+          for name in $names; do
+            if aws lambda update-function-code --function-name "$name" --zip-file fileb://package.zip > /dev/null; then
+              echo "Updated $name"
+            else
+              echo "::error::Failed to update $name"
+              failed=1
+            fi
+          done
+          exit $failed

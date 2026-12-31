@@ -33,6 +33,8 @@ uv run pytest --cov=lambdas --cov-report=term-missing    # with coverage (add --
 - Pin current behavior; if it looks like a bug, note it and fix it in a separate commit. There is no coverage threshold.
 - `tzdata` is a dev dependency because Windows has no system time zone data for `zoneinfo`.
 - CI: `.github/workflows/backend-test.yml` runs `ruff check lambdas`, `ruff format --check lambdas`, and the full pytest suite with coverage on PRs and pushes to `main` that touch `lambdas/**`, `pyproject.toml`, or `uv.lock`.
+- Backend code deploys automatically: after the tests pass on a push to `main`, the `deploy` job in the same workflow builds one zip and runs `aws lambda update-function-code` for every function in `serverless.yml`. It changes code only. If the push changes `serverless.yml` (new function, moved handler, env vars, schedules, IAM), the job fails without deploying; run `serverless deploy` locally from the latest `main`, which deploys the code too. Running the workflow manually on `main` skips that check.
+- `update-function-code` returns the function's environment variables, and Actions logs are public, so never print its response. `GithubActionsRole` may only update functions tagged `version: v2`.
 
 Frontend (`frontend/`, pnpm):
 
