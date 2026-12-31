@@ -6,11 +6,11 @@ export const getChzzkLiveUrl = (chzzkId: string) => {
   return `https://chzzk.naver.com/live/${chzzkId}`;
 };
 
-const CHZZK_ID_PATTERN = /^[0-9a-f]+$/i;
+const CHZZK_ID_PATTERN = /^[0-9a-f]{32}$/i;
 const CHZZK_CHANNEL_URL_PATTERN =
-  /^(?:https?:\/\/)?(?:m\.)?chzzk\.naver\.com\/(?:live\/)?([0-9a-f]+)(?:[/?#].*)?$/i;
+  /^(?:https?:\/\/)?(?:m\.)?chzzk\.naver\.com\/(?:live\/)?([0-9a-f]{32})(?:[/?#].*)?$/i;
 
-/** 치지직 채널 주소, 라이브 주소, ID에서 채널 ID를 추출한다. 찾지 못하면 undefined */
+/** 치지직 채널 주소, 라이브 주소, ID에서 32자리 채널 ID를 추출한다. 찾지 못하면 undefined */
 export const parseChzzkId = (input: string) => {
   const value = input.trim();
   const id = CHZZK_ID_PATTERN.test(value)

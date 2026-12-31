@@ -1,3 +1,5 @@
+import logging
+
 from api.notifications.create_notification.client import process_follow
 from api.notifications.create_notification.service import (
     check_guild_limit,
@@ -12,7 +14,6 @@ from shared.discord.utils import ensure_channel_id
 from shared.event import get_json_body
 from shared.exceptions import (
     BadRequestError,
-    ChzzkChannelNotFoundError,
     ChzzkChannelRegisterError,
     ServiceAccountBlockedError,
     ServiceFollowLimitError,
@@ -24,6 +25,8 @@ from shared.notification_dispatcher import (
     parse_embed_color,
     verify_webhook_guild,
 )
+
+logger = logging.getLogger()
 
 
 @middleware(require_guild_admin=True, verify_token_app=True)
@@ -93,9 +96,7 @@ def handler(event, _context):
     check_guild_limit(guild_id)
 
     # 3. 치지직 채널 존재 검증
-    chzzk_data = get_chzzk(chzzk_id)
-    if not chzzk_data:
-        raise ChzzkChannelNotFoundError()
+    chzzk_data = get_chzzk(chzzk_id, logger=logger)
 
     # 4. 치지직 채널 DB 저장 및 샤딩 인덱스 처리
     # 팔로우 한도가 찬 계정은 건너뛰고 다음 계정에 배정한다.

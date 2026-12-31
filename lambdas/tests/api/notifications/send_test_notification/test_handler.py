@@ -3,6 +3,11 @@ import json
 
 import pytest
 from shared.discord.utils import DISCORD_API_BASE_URL
+from shared.exceptions import (
+    ChzzkChannelNoBroadcastError,
+    ChzzkChannelNotFoundError,
+    ChzzkChannelUnavailableError,
+)
 from shared.notification_dispatcher import DEFAULT_EMBED_COLOR
 
 send_test_notification = importlib.import_module(
@@ -100,9 +105,18 @@ def test_malformed_channel_id_is_400(get_chzzk, channel_id):
 
 
 @pytest.mark.usefixtures("mock_requests")
-def test_chzzk_lookup_failure_is_502(ddb, get_chzzk):
+@pytest.mark.parametrize(
+    "error",
+    [
+        ChzzkChannelNotFoundError(),
+        ChzzkChannelNoBroadcastError(),
+        ChzzkChannelUnavailableError(),
+    ],
+    ids=["not-found", "no-broadcast", "unavailable"],
+)
+def test_chzzk_lookup_failure_is_502(ddb, get_chzzk, error):
     put_noti(ddb.table)
-    get_chzzk.return_value = None
+    get_chzzk.side_effect = error
 
     res, body = call()
 
