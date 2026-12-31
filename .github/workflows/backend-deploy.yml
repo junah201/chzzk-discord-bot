@@ -1,12 +1,6 @@
-name: Backend
+name: Backend Deployment
 
 on:
-  pull_request:
-    paths:
-      - "lambdas/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/backend.yml"
   push:
     branches:
       - main
@@ -14,48 +8,23 @@ on:
       - "lambdas/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/backend.yml"
+      - ".github/workflows/backend-deploy.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: backend-${{ github.ref }}
-  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+  group: backend-deploy
+  cancel-in-progress: false
 
 jobs:
   test:
-    runs-on: ubuntu-latest
-    timeout-minutes: 10
-
-    steps:
-      - name: Checkout
-        uses: actions/checkout@v7
-
-      - name: Install uv
-        uses: astral-sh/setup-uv@v10.4.2
-        with:
-          enable-cache: true
-
-      - name: Install Python
-        run: uv python install
-
-      - name: Install dependencies
-        run: uv sync --locked
-
-      - name: Lint
-        run: uv run ruff check lambdas
-
-      - name: Check formatting
-        run: uv run ruff format --check lambdas
-
-      - name: Run tests
-        run: uv run pytest --cov=lambdas --cov-report=term-missing
+    uses: ./.github/workflows/backend-test.yml
 
   deploy:
     needs: test
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     environment: Production
     timeout-minutes: 10

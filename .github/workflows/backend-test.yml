@@ -1,0 +1,47 @@
+name: Backend Tests
+
+on:
+  pull_request:
+    paths:
+      - "lambdas/**"
+      - "pyproject.toml"
+      - "uv.lock"
+      - ".github/workflows/backend-test.yml"
+  workflow_call:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: backend-test-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v10.4.2
+        with:
+          enable-cache: true
+
+      - name: Install Python
+        run: uv python install
+
+      - name: Install dependencies
+        run: uv sync --locked
+
+      - name: Lint
+        run: uv run ruff check lambdas
+
+      - name: Check formatting
+        run: uv run ruff format --check lambdas
+
+      - name: Run tests
+        run: uv run pytest --cov=lambdas --cov-report=term-missing
