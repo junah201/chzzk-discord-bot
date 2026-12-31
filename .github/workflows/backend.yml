@@ -1,4 +1,4 @@
-name: Backend Tests and Deployment
+name: Backend
 
 on:
   pull_request:
@@ -6,7 +6,7 @@ on:
       - "lambdas/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/backend-test.yml"
+      - ".github/workflows/backend.yml"
   push:
     branches:
       - main
@@ -14,14 +14,14 @@ on:
       - "lambdas/**"
       - "pyproject.toml"
       - "uv.lock"
-      - ".github/workflows/backend-test.yml"
+      - ".github/workflows/backend.yml"
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: backend-test-${{ github.ref }}
+  group: backend-${{ github.ref }}
   cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
