@@ -26,10 +26,20 @@ export default function TroubleshootingPage() {
             주소를 다시 복사해 붙여 넣어 주세요. ID만 입력한다면 닉네임이 아니라{" "}
             <strong>영문/숫자로 된 32자리 고유 ID</strong>여야 합니다.
           </li>
-          <li>한 번도 방송을 켜지 않은 채널은 등록할 수 없습니다.</li>
+        </ul>
+      </PolicyCallout>
+      <PolicyCallout
+        variant="warning"
+        title="치지직에 방송 기록이 없는 채널입니다."
+      >
+        <ul className="mb-0">
           <li>
-            마지막 방송이 너무 오래된 채널은 치지직에서 정보를 가져오지 못해
-            등록되지 않을 수 있습니다.
+            한 번도 방송을 켜지 않았거나 마지막 방송이 너무 오래된 채널은
+            치지직에서 방송 정보를 가져올 수 없어 등록되지 않습니다.
+          </li>
+          <li>
+            주소를 다시 입력할 필요는 없습니다. 방송을 한 번 켠 뒤 다시 등록해
+            주세요.
           </li>
         </ul>
       </PolicyCallout>

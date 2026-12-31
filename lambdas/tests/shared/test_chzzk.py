@@ -10,6 +10,11 @@ from shared.chzzk import (
     get_chzzk,
     unfollow_chzzk_channel,
 )
+from shared.exceptions import (
+    ChzzkChannelNoBroadcastError,
+    ChzzkChannelNotFoundError,
+    ChzzkChannelUnavailableError,
+)
 
 CHZZK_ID = "abcdef0123456789abcdef0123456789"
 LIVE_DETAIL_URL = (
@@ -49,25 +54,39 @@ class TestGetChzzk:
         assert mock_requests.calls[0].request.headers["User-Agent"]
         assert spy.call_args.kwargs["timeout"] == 1
 
-    def test_never_broadcast_returns_none(self, mock_requests, logger):
+    def test_no_broadcast_raises(self, mock_requests, logger):
         mock_requests.add(responses.GET, LIVE_DETAIL_URL, json={"content": None})
 
-        assert get_chzzk(CHZZK_ID, logger=logger) is None
+        with pytest.raises(ChzzkChannelNoBroadcastError):
+            get_chzzk(CHZZK_ID, logger=logger)
         logger.error.assert_not_called()
+        assert json.loads(logger.info.call_args.args[0]) == {
+            "type": "CHZZK_CHANNEL_NO_BROADCAST",
+            "channel_id": CHZZK_ID,
+        }
 
-    @pytest.mark.parametrize("status", [404, 500])
-    def test_non_200_returns_none(self, mock_requests, logger, status):
+    @pytest.mark.parametrize(
+        ("status", "error"),
+        [
+            (404, ChzzkChannelNotFoundError),
+            (429, ChzzkChannelUnavailableError),
+            (500, ChzzkChannelUnavailableError),
+        ],
+    )
+    def test_non_200_raises(self, mock_requests, logger, status, error):
         mock_requests.add(
             responses.GET, LIVE_DETAIL_URL, json={"message": "x"}, status=status
         )
 
-        assert get_chzzk(CHZZK_ID, logger=logger) is None
+        with pytest.raises(error):
+            get_chzzk(CHZZK_ID, logger=logger)
         assert logged_types(logger) == ["CHZZK_INVALID_RESPONSE"]
         assert json.loads(logger.error.call_args.args[0])["status_code"] == status
         assert len(mock_requests.calls) == 1
 
     def test_channel_id_with_slash_skips_request(self, mock_requests, logger):
-        assert get_chzzk("https://chzzk.naver.com/abc", logger=logger) is None
+        with pytest.raises(ChzzkChannelNotFoundError):
+            get_chzzk("https://chzzk.naver.com/abc", logger=logger)
         assert logged_types(logger) == ["INVALID_CHZZK_CHANNEL_ID"]
         assert len(mock_requests.calls) == 0
 
@@ -87,7 +106,7 @@ class TestGetChzzk:
         assert len(mock_requests.calls) == 2
         assert logged_types(logger) == [log_type]
 
-    def test_all_retries_fail_returns_none(self, mock_requests, logger):
+    def test_all_retries_fail_raises(self, mock_requests, logger):
         for _ in range(3):
             mock_requests.add(
                 responses.GET,
@@ -95,7 +114,8 @@ class TestGetChzzk:
                 body=requests.exceptions.ReadTimeout("read"),
             )
 
-        assert get_chzzk(CHZZK_ID, logger=logger, retry=3) is None
+        with pytest.raises(ChzzkChannelUnavailableError):
+            get_chzzk(CHZZK_ID, logger=logger, retry=3)
         assert len(mock_requests.calls) == 3
         assert logged_types(logger) == ["CHZZK_REQUEST_TIMEOUT"] * 3 + [
             "CHZZK_REQUEST_FAILED"
@@ -104,8 +124,9 @@ class TestGetChzzk:
     def test_works_without_logger(self, mock_requests):
         mock_requests.add(responses.GET, LIVE_DETAIL_URL, status=404)
 
-        assert get_chzzk(CHZZK_ID) is None
-        assert get_chzzk("a/b") is None
+        for chzzk_id in (CHZZK_ID, "a/b"):
+            with pytest.raises(ChzzkChannelNotFoundError):
+                get_chzzk(chzzk_id)
 
     @pytest.mark.parametrize(
         "body",

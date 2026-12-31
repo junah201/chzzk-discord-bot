@@ -5,6 +5,12 @@ from typing import Literal, TypedDict
 import requests
 from user_agent import generate_user_agent
 
+from shared.exceptions import (
+    ChzzkChannelNoBroadcastError,
+    ChzzkChannelNotFoundError,
+    ChzzkChannelUnavailableError,
+)
+
 __all__ = ["ChzzkChannel", "ChzzkLive", "get_chzzk", "Following"]
 
 logger = logging.getLogger()
@@ -67,9 +73,10 @@ class Following(TypedDict):
 
 def get_chzzk(
     channel_id: str, logger: logging.Logger | None = None, retry: int = 2
-) -> ChzzkLive | None:
+) -> ChzzkLive:
     """채널 ID를 통해 치지직 채널 정보를 가져옵니다.
-    만약 채널이 존재하지 않는다면 None을 반환합니다.
+    채널이 없으면 ChzzkChannelNotFoundError, 방송 기록이 없으면 ChzzkChannelNoBroadcastError,
+    치지직이 응답하지 않으면 ChzzkChannelUnavailableError를 던집니다.
     """
     # URL처럼 '/'가 들어간 값은 API 경로를 바꾸므로 요청하지 않는다.
     if "/" in channel_id:
@@ -79,7 +86,7 @@ def get_chzzk(
                     {"type": "INVALID_CHZZK_CHANNEL_ID", "channel_id": channel_id}
                 )
             )
-        return None
+        raise ChzzkChannelNotFoundError()
 
     for _retry in range(1, retry + 1):
         try:
@@ -122,9 +129,8 @@ def get_chzzk(
             logger.error(
                 json.dumps({"type": "CHZZK_REQUEST_FAILED", "channel_id": channel_id})
             )
-        return None
+        raise ChzzkChannelUnavailableError()
 
-    # 채널이 없거나 알 수 없는 오류
     if res.status_code != 200:
         if logger:
             logger.error(
@@ -137,13 +143,21 @@ def get_chzzk(
                     }
                 )
             )
-        return None
+        if res.status_code == 404:
+            raise ChzzkChannelNotFoundError()
+        raise ChzzkChannelUnavailableError()
 
     content = res.json()["content"]
 
-    # 한 번도 방송을 켜지 않은 채널
+    # 한 번도 방송을 켜지 않았거나 마지막 방송이 너무 오래된 채널
     if content is None:
-        return None
+        if logger:
+            logger.info(
+                json.dumps(
+                    {"type": "CHZZK_CHANNEL_NO_BROADCAST", "channel_id": channel_id}
+                )
+            )
+        raise ChzzkChannelNoBroadcastError()
 
     return content
 

@@ -8,6 +8,8 @@ from shared.discord.utils import ensure_channel_id
 from shared.event import get_json_body
 from shared.exceptions import (
     BadRequestError,
+    ChzzkChannelNoBroadcastError,
+    ChzzkChannelNotFoundError,
     ChzzkChannelUnavailableError,
     DiscordChannelNotFoundError,
     NotificationNotFoundError,
@@ -35,9 +37,10 @@ def handler(event, _context):
         raise BadRequestError()
     ensure_channel_id(discord_channel_id)
 
-    chzzk = get_chzzk(chzzk_id)
-    if not chzzk:
-        raise ChzzkChannelUnavailableError()
+    try:
+        chzzk = get_chzzk(chzzk_id)
+    except (ChzzkChannelNotFoundError, ChzzkChannelNoBroadcastError) as e:
+        raise ChzzkChannelUnavailableError() from e
 
     res = dynamodb.query(
         TableName="chzzk-bot-db",

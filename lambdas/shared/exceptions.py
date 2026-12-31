@@ -87,6 +87,15 @@ class ChzzkChannelNotFoundError(BaseException):
         super().__init__(400, "CHZZK_CHANNEL_NOT_FOUND", message)
 
 
+class ChzzkChannelNoBroadcastError(BaseException):
+    def __init__(self):
+        super().__init__(
+            400,
+            "CHZZK_CHANNEL_NO_BROADCAST",
+            "치지직에 방송 기록이 없는 채널입니다. 방송을 한 번 켠 뒤 다시 시도해 주세요.",
+        )
+
+
 class ChzzkChannelUnavailableError(BaseException):
     def __init__(
         self,

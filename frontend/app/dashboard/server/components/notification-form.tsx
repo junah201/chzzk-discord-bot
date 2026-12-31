@@ -46,12 +46,12 @@ export function NotificationTargetFields({ control }: NotificationFieldsProps) {
         control={control}
         name="chzzk_id"
         label="치지직 채널 주소 또는 ID"
-        placeholder="https://chzzk.naver.com/bb382c2c0cc9fa7c86"
+        placeholder="https://chzzk.naver.com/0123456789abcdef0123456789abcdef"
         rules={{
           required: "치지직 채널 주소나 ID를 입력해 주세요.",
           validate: (value) =>
             Boolean(parseChzzkId(String(value))) ||
-            "닉네임이 아닌 치지직 채널 주소나 ID를 입력해 주세요.",
+            "치지직 채널 주소나 32자리 ID를 끝까지 입력해 주세요. 닉네임으로는 등록할 수 없습니다.",
         }}
         helperText={
           <>

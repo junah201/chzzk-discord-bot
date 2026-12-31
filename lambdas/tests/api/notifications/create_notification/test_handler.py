@@ -3,7 +3,13 @@ import json
 
 import pytest
 from shared import notification_dispatcher
-from shared.exceptions import BadRequestError, DiscordApiUnavailableError
+from shared.exceptions import (
+    BadRequestError,
+    ChzzkChannelNoBroadcastError,
+    ChzzkChannelNotFoundError,
+    ChzzkChannelUnavailableError,
+    DiscordApiUnavailableError,
+)
 
 create_notification = importlib.import_module("api.notifications.create_notification")
 service = importlib.import_module("api.notifications.create_notification.service")
@@ -380,16 +386,24 @@ class TestLimitAndChzzk:
         get_chzzk.assert_not_called()
         follow.assert_not_called()
 
-    def test_unknown_chzzk_channel_is_400(self, ddb, get_chzzk, follow):
-        get_chzzk.return_value = None
+    @pytest.mark.parametrize(
+        ("error", "status", "code"),
+        [
+            (ChzzkChannelNotFoundError(), 400, "CHZZK_CHANNEL_NOT_FOUND"),
+            (ChzzkChannelNoBroadcastError(), 400, "CHZZK_CHANNEL_NO_BROADCAST"),
+            (ChzzkChannelUnavailableError(), 502, "CHZZK_CHANNEL_UNAVAILABLE"),
+        ],
+        ids=["not-found", "no-broadcast", "unavailable"],
+    )
+    def test_chzzk_lookup_error_stops_registration(
+        self, ddb, get_chzzk, follow, error, status, code
+    ):
+        get_chzzk.side_effect = error
 
         res, body = call()
 
-        assert res["statusCode"] == 400
-        assert body["code"] == "CHZZK_CHANNEL_NOT_FOUND"
-        assert (
-            body["message"] == "치지직 채널을 찾지 못했습니다. 채널 ID를 확인해 주세요."
-        )
+        assert res["statusCode"] == status
+        assert body["code"] == code
         follow.assert_not_called()
         assert get_item(ddb.table, f"CHZZK#{CHZZK_ID}", f"CHZZK#{CHZZK_ID}") is None
 
