@@ -69,8 +69,8 @@ export const ERROR_MESSAGES: Record<string, ErrorCopy> = {
   },
   CHZZK_CHANNEL_NO_BROADCAST: {
     message: lines(
-      "치지직에 방송 기록이 없는 채널입니다. 입력한 주소는 올바릅니다.",
-      "방송한 적이 없거나 마지막 방송이 오래된 채널은 방송을 한 번 켠 뒤 등록할 수 있습니다.",
+      "치지직에 방송 기록이 없어 아직 등록할 수 없는 채널입니다.",
+      "등록하려는 채널이 맞다면, 그 채널에서 방송을 한 번 켠 뒤 다시 등록해 주세요.",
     ),
     help: { label: "문제 해결 문서 보기", href: routeMap.DOCS.TROUBLESHOOTING },
   },

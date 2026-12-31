@@ -51,7 +51,7 @@ export function NotificationTargetFields({ control }: NotificationFieldsProps) {
           required: "치지직 채널 주소나 ID를 입력해 주세요.",
           validate: (value) =>
             Boolean(parseChzzkId(String(value))) ||
-            "치지직 채널 주소나 32자리 ID를 끝까지 입력해 주세요. 닉네임으로는 등록할 수 없습니다.",
+            "채널이나 라이브 페이지의 주소를 복사해 붙여 넣어 주세요. 닉네임으로는 등록할 수 없습니다.",
         }}
         helperText={
           <>
