@@ -30,7 +30,7 @@ export default function TroubleshootingPage() {
       </PolicyCallout>
       <PolicyCallout
         variant="warning"
-        title="치지직에 방송 기록이 없는 채널입니다."
+        title="치지직에 방송 기록이 없어 아직 등록할 수 없는 채널입니다."
       >
         <ul className="mb-0">
           <li>
@@ -38,8 +38,8 @@ export default function TroubleshootingPage() {
             치지직에서 방송 정보를 가져올 수 없어 등록되지 않습니다.
           </li>
           <li>
-            주소를 다시 입력할 필요는 없습니다. 방송을 한 번 켠 뒤 다시 등록해
-            주세요.
+            등록하려는 채널이 맞는지 먼저 확인해 주세요. 맞다면 그 채널에서
+            방송을 한 번 켠 뒤 다시 등록해 주세요.
           </li>
         </ul>
       </PolicyCallout>

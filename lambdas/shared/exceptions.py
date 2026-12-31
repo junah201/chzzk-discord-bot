@@ -92,7 +92,8 @@ class ChzzkChannelNoBroadcastError(BaseException):
         super().__init__(
             400,
             "CHZZK_CHANNEL_NO_BROADCAST",
-            "치지직에 방송 기록이 없는 채널입니다. 방송을 한 번 켠 뒤 다시 시도해 주세요.",
+            "치지직에 방송 기록이 없어 아직 등록할 수 없는 채널입니다. "
+            "등록하려는 채널이 맞다면, 그 채널에서 방송을 한 번 켠 뒤 다시 등록해 주세요.",
         )
 
 
