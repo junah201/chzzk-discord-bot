@@ -7,21 +7,14 @@ on:
       - "pyproject.toml"
       - "uv.lock"
       - ".github/workflows/backend-test.yml"
-  push:
-    branches:
-      - main
-    paths:
-      - "lambdas/**"
-      - "pyproject.toml"
-      - "uv.lock"
-      - ".github/workflows/backend-test.yml"
+  workflow_call:
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: backend-test-${{ github.ref }}
+  group: backend-test-${{ github.workflow }}-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:

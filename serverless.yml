@@ -655,3 +655,10 @@ resources:
                     - cloudfront:CreateInvalidation
                   Resource:
                     - Fn::Sub: "arn:aws:cloudfront::${AWS::AccountId}:distribution/${ReactAppCloudFrontDistribution}"
+                - Effect: Allow
+                  Action:
+                    - lambda:UpdateFunctionCode
+                  Resource: "arn:aws:lambda:${aws:region}:${aws:accountId}:function:*"
+                  Condition:
+                    StringEquals:
+                      aws:ResourceTag/version: ${self:provider.tags.version}

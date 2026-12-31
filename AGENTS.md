@@ -32,7 +32,9 @@ uv run pytest --cov=lambdas --cov-report=term-missing    # with coverage (add --
 - Code whose I/O is meant to be swapped in tests calls it through the module (`from cron.live_check import adapters` → `adapters.fetch_live_streams(...)`), never `from ... import fetch_live_streams`, which copies the name so patches on the module don't apply. `cron/live_check` is the example: `logic.py` (no I/O), `adapters.py` (DynamoDB/Chzzk/Discord), and the flow in `__init__.py`; its tests swap every adapter for an in-memory `Fake`.
 - Pin current behavior; if it looks like a bug, note it and fix it in a separate commit. There is no coverage threshold.
 - `tzdata` is a dev dependency because Windows has no system time zone data for `zoneinfo`.
-- CI: `.github/workflows/backend-test.yml` runs `ruff check lambdas`, `ruff format --check lambdas`, and the full pytest suite with coverage on PRs and pushes to `main` that touch `lambdas/**`, `pyproject.toml`, or `uv.lock`.
+- CI: `.github/workflows/backend-test.yml` runs `ruff check lambdas`, `ruff format --check lambdas`, and the full pytest suite with coverage on PRs that touch `lambdas/**`, `pyproject.toml`, or `uv.lock`.
+- Backend code deploys automatically: on pushes to `main` that touch the same paths, `.github/workflows/backend-deploy.yml` calls `backend-test.yml`, and if the tests pass its `deploy` job builds one zip and runs `aws lambda update-function-code` for every function in `serverless.yml`. It changes code only. If the push changes `serverless.yml` (new function, moved handler, env vars, schedules, IAM), the job fails without deploying; run `serverless deploy` locally from the latest `main`, which deploys the code too. Running the workflow manually on `main` skips that check.
+- `update-function-code` returns the function's environment variables, and Actions logs are public, so never print its response. `GithubActionsRole` may only update functions tagged `version: v2`.
 
 Frontend (`frontend/`, pnpm):
 
